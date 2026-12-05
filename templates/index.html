@@ -930,8 +930,7 @@ function guardarAlumnoLocal(alumnoData) {
         if (idx >= 0) lista[idx] = { ...lista[idx], ...alumnoData };
         else lista.push(alumnoData);
         localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(lista));
-    } catch {
-    }
+    } catch {}
 }
 
 async function registrarAlumnoEnBD(alumnoData) {
@@ -942,19 +941,26 @@ async function registrarAlumnoEnBD(alumnoData) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(alumnoData)
         });
-        if (!res.ok) return alumnoData;
-        const guardado = await res.json();
-        if (guardado && guardado.numero_control) {
-            guardarAlumnoLocal(guardado);
-            return guardado;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            return {
+                ok: false,
+                error: data.error || `Error ${res.status} al guardar en MongoDB.`
+            };
         }
-        return alumnoData;
+        if (data && data.numero_control) {
+            guardarAlumnoLocal(data);
+        }
+        return { ok: true, alumno: data && data.numero_control ? data : alumnoData };
     } catch {
-        return alumnoData;
+        return {
+            ok: false,
+            error: "No hubo conexión con el servidor para guardar en MongoDB."
+        };
     }
 }
 
-document.getElementById("confirmLogin").addEventListener("click", () => {
+document.getElementById("confirmLogin").addEventListener("click", async () => {
     loginError.textContent = "";
 
     if (rolSeleccionado === "maestro" || rolSeleccionado === "direccion") {
@@ -1029,12 +1035,24 @@ document.getElementById("confirmLogin").addEventListener("click", () => {
             return;
         }
 
+        const btnConfirm = document.getElementById("confirmLogin");
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "Guardando...";
+
         const alumno = { nombre, grupo, semestre, especialidad, numero_control };
-        guardarAlumnoLocal(alumno);
+        const resultado = await registrarAlumnoEnBD(alumno);
+
+        btnConfirm.disabled = false;
+        btnConfirm.textContent = "Entrar";
+
+        if (!resultado.ok) {
+            loginError.textContent = resultado.error;
+            return;
+        }
 
         localStorage.setItem(SESION_KEY, JSON.stringify({
             rol: "alumno",
-            ...alumno
+            ...resultado.alumno
         }));
 
         loginModal.style.display = "none";
