@@ -315,6 +315,57 @@ body {
     background: #f7fcf5;
 }
 
+.lista-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.lista-search {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.92rem;
+    color: var(--verde-profundo);
+    min-width: 240px;
+    outline: none;
+}
+
+.lista-search:focus {
+    border-color: var(--verde-esmeralda);
+}
+
+.lista-resumen {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--verde-profundo);
+}
+
+.estado-registrado {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #d8f5d0;
+    color: #1b5e20;
+    border: 1.5px solid #5cb85c;
+    font-weight: 800;
+    font-size: 0.82rem;
+}
+
+.estado-no-registrado {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #ffd6de;
+    color: #8b152b;
+    border: 1.5px solid #e06c82;
+    font-weight: 800;
+    font-size: 0.82rem;
+}
+
 .img-modal {
     display: none;
     position: fixed;
@@ -389,6 +440,28 @@ body {
 
     <div class="panels-stack">
         <section class="card-box">
+            <h2>Lista de alumnos · Grupo 5°C (Registrado / No registrado)</h2>
+            <div class="lista-header-bar">
+                <input id="buscarAlumno5C" class="lista-search" type="text" placeholder="Buscar por número o nombre...">
+                <div id="resumen5C" class="lista-resumen">Registrados: 0 / 40</div>
+            </div>
+            <div class="table-wrap">
+                <table class="registro-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>No. Control</th>
+                            <th>Especialidad</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista5CBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card-box">
             <h2>Tareas completadas</h2>
             <div id="panelCompletadas"></div>
         </section>
@@ -410,6 +483,56 @@ const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
 const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
 const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
 const RUTA_INICIO = "./index.html";
+
+const LISTA_5C = [
+    { no: 1, nombre: "ALFARO CRUZ DALIA TERESA" },
+    { no: 2, nombre: "BARRIENTOS VALDIVIESO DIEGO" },
+    { no: 3, nombre: "CORDOVA HERNANDEZ FERGIE" },
+    { no: 4, nombre: "CRUZ MANUEL CARLOS URIEL" },
+    { no: 5, nombre: "CRUZ NICOLAS KAREN" },
+    { no: 6, nombre: "DOMINGUEZ ESCOBAR HAROLD" },
+    { no: 7, nombre: "FERNANDEZ GRACIA RAMSES" },
+    { no: 8, nombre: "FERNANDEZ SALINAS ELIDETH" },
+    { no: 9, nombre: "FLORES SOSA DYLAN YARIK" },
+    { no: 10, nombre: "FUENTES GALINDO XIMENA NICOLE" },
+    { no: 11, nombre: "GREGORIO HERNANDEZ LUZ MARGARITA" },
+    { no: 12, nombre: "HERNANDEZ JAUREGI RAMSES" },
+    { no: 13, nombre: "HERNANDEZ CABRERA TABATA NAHOMI" },
+    { no: 14, nombre: "JIMENEZ FOGLIA CARLOS" },
+    { no: 15, nombre: "KIM RUIZ HARRISON" },
+    { no: 16, nombre: "LEMARROY CORTES ENRIQUE" },
+    { no: 17, nombre: "LOPEZ SANTIAGO MARIA FERNANDA" },
+    { no: 18, nombre: "LUNA BENITEZ JONATHAN DANIEL" },
+    { no: 19, nombre: "MARCIAL MISS JOSE URIEL" },
+    { no: 20, nombre: "MARQUEZ ARGUELLES KEELY" },
+    { no: 21, nombre: "MARQUEZ REYES BRIANDA" },
+    { no: 22, nombre: "MARTIN MARTINEZ BECKHAM" },
+    { no: 23, nombre: "MARTINEZ MANUEL FERNANDA" },
+    { no: 24, nombre: "MATUS MATUS VANIA" },
+    { no: 25, nombre: "MERCADO GEOGGIADIS YOSIF" },
+    { no: 26, nombre: "MORALES PEREZ ANA LILIA" },
+    { no: 27, nombre: "OLIVARES GIRON JUAN" },
+    { no: 28, nombre: "PEREZ SAMITE ALEN" },
+    { no: 29, nombre: "PEREZ LOPEZ CESAR" },
+    { no: 30, nombre: "RAMIREZ MARTINEZ TOMAS" },
+    { no: 31, nombre: "RAMOS MORALES LEE ANGEL" },
+    { no: 32, nombre: "RASGADO JARA ESTEBAN" },
+    { no: 33, nombre: "RODRIGUEZ TOLEDO RICARDO GAEL" },
+    { no: 34, nombre: "ROJAS REYES JESHUA RAYMUNDO" },
+    { no: 35, nombre: "ROSAS OLIVERA IRIS VICTORIA" },
+    { no: 36, nombre: "SANCHEZ RAMIREZ ZAID" },
+    { no: 37, nombre: "SANTOS TREVIÑO MIGUEL SALVADOR" },
+    { no: 38, nombre: "TORRES MORALES ANGEL DANIEL" },
+    { no: 39, nombre: "TRINIDAD RODRIGUEZ CARLOS" },
+    { no: 40, nombre: "VASQUEZ LINARES SUSANA" }
+];
+
+function claveNombre(str) {
+    return String(str || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("es");
+}
 
 const sesion = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
 const turnoActual = sesion?.turno || (sesion?.correo === "mv@gmail.com" ? "vespertino" : "matutino");
@@ -507,9 +630,54 @@ function formatoGrupoEtiqueta(alumno) {
     return combinado || simple || alumno?.grupo || "";
 }
 
+function escaparHtml(texto) {
+    return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function renderLista5C(filtro = "") {
+    const tbody = document.getElementById("lista5CBody");
+    if (!tbody) return;
+
+    const q = claveNombre(filtro);
+    const mapaRegistrados = new Map(
+        alumnosCache.map(item => [claveNombre(item.nombre), item])
+    );
+
+    const registrados5C = LISTA_5C.filter(al => mapaRegistrados.has(claveNombre(al.nombre))).length;
+    document.getElementById("resumen5C").textContent = `Registrados: ${registrados5C} / ${LISTA_5C.length}`;
+
+    const filtrados = LISTA_5C.filter(al =>
+        String(al.no).includes(q) || claveNombre(al.nombre).includes(q)
+    );
+
+    tbody.innerHTML = "";
+    filtrados.forEach(al => {
+        const match = mapaRegistrados.get(claveNombre(al.nombre));
+        const estaRegistrado = Boolean(match);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${al.no}</td>
+            <td><strong>${escaparHtml(al.nombre)}</strong></td>
+            <td>
+                <span class="${estaRegistrado ? "estado-registrado" : "estado-no-registrado"}">
+                    ${estaRegistrado ? "Registrado" : "No registrado"}
+                </span>
+            </td>
+            <td>${escaparHtml(match?.numero_control || "—")}</td>
+            <td>${escaparHtml(match?.especialidad || "—")}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
 async function cargarAlumnosDeBD() {
     alumnosCache = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
     actualizarInfoCandidatos();
+    renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
     try {
         const res = await fetch("/api/alu");
         if (!res.ok) return;
@@ -518,10 +686,15 @@ async function cargarAlumnosDeBD() {
             alumnosCache = remotas;
             localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(remotas));
             actualizarInfoCandidatos();
+            renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
         }
     } catch {
     }
 }
+
+document.getElementById("buscarAlumno5C").addEventListener("input", (e) => {
+    renderLista5C(e.target.value);
+});
 
 function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "") {
     const gruposLote = (infoLotes[numLote]?.grupos || []).map(g => g.toUpperCase().replace(/\s+/g, ""));
@@ -535,7 +708,7 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
     if (excluirControl || excluirNombre) {
         const sinRepetir = pool.filter(a =>
             (excluirControl ? String(a.numero_control) !== String(excluirControl) : true) &&
-            (excluirNombre ? (a.nombre || "").toLowerCase() !== excluirNombre.toLowerCase() : true)
+            (excluirNombre ? claveNombre(a.nombre) !== claveNombre(excluirNombre) : true)
         );
         if (sinRepetir.length > 0) return sinRepetir;
     }
@@ -635,21 +808,13 @@ async function sincronizarTareasDesdeServidor() {
     }
 }
 
-function escaparHtml(texto) {
-    return String(texto ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function obtenerDatosAlumnoCompletos(tarea) {
     const bd = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
     const nombrePlano = (tarea.alumnoNombre || tarea.alumno || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
 
     const encontrado = bd.find(a =>
         (tarea.numero_control && String(a.numero_control) === String(tarea.numero_control)) ||
-        (nombrePlano && (a.nombre || "").trim().toLowerCase() === nombrePlano.toLowerCase())
+        (nombrePlano && claveNombre(a.nombre) === claveNombre(nombrePlano))
     ) || {};
 
     const grupo = tarea.grupo || encontrado.grupo || "—";

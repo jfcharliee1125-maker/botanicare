@@ -653,7 +653,7 @@ html, body {
         </div>
 
         <div id="formAlumno" style="display: none;">
-            <input type="text" id="aluNombre" placeholder="Nombre completo">
+            <input type="text" id="aluNombre" placeholder="Nombre y dos apellidos">
             <input type="text" id="aluGrupo" placeholder="Grupo">
             <input type="text" id="aluSemestre" placeholder="Semestre">
             <select id="aluEspecialidad" aria-label="Especialidad">
@@ -790,7 +790,7 @@ function obtenerIncidenciasAlumno(sesion) {
     try {
         const mapa = JSON.parse(localStorage.getItem(INCIDENCIAS_KEY) || "{}");
         const porControl = mapa[sesion.numero_control] || 0;
-        const porNombre = mapa[(sesion.nombre || "").toLowerCase()] || mapa[sesion.nombre] || 0;
+        const porNombre = mapa[(sesion.nombre || "").toLocaleLowerCase("es")] || mapa[sesion.nombre] || 0;
         return Math.max(porControl, porNombre);
     } catch {
         return 0;
@@ -934,7 +934,6 @@ function guardarAlumnoLocal(alumnoData) {
 }
 
 async function registrarAlumnoEnBD(alumnoData) {
-    guardarAlumnoLocal(alumnoData);
     try {
         const res = await fetch("/api/alu/registro", {
             method: "POST",
@@ -945,17 +944,16 @@ async function registrarAlumnoEnBD(alumnoData) {
         if (!res.ok) {
             return {
                 ok: false,
-                error: data.error || `Error ${res.status} al guardar en MongoDB.`
+                error: data.error || `Error ${res.status} al guardar en base de datos.`
             };
         }
-        if (data && data.numero_control) {
-            guardarAlumnoLocal(data);
-        }
-        return { ok: true, alumno: data && data.numero_control ? data : alumnoData };
+        const alumnoFinal = data && data.numero_control ? data : alumnoData;
+        guardarAlumnoLocal(alumnoFinal);
+        return { ok: true, alumno: alumnoFinal };
     } catch {
         return {
             ok: false,
-            error: "No hubo conexión con el servidor para guardar en MongoDB."
+            error: "No hubo conexión con el servidor para guardar en la base de datos."
         };
     }
 }
@@ -1004,7 +1002,7 @@ document.getElementById("confirmLogin").addEventListener("click", async () => {
             return;
         }
     } else {
-        const nombre = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "").trim();
+        const nombre = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "").replace(/\s+/g, " ").trim();
         const grupo = aluGrupoInput.value.trim().toUpperCase();
         const semestre = aluSemestreInput.value.trim();
         const especialidad = document.getElementById("aluEspecialidad").value;
@@ -1017,6 +1015,12 @@ document.getElementById("confirmLogin").addEventListener("click", async () => {
 
         if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(nombre)) {
             loginError.textContent = "El nombre solo debe contener letras.";
+            return;
+        }
+
+        const partesNombre = nombre.split(" ").filter(Boolean);
+        if (partesNombre.length < 3 || partesNombre.some(p => p.length < 2)) {
+            loginError.textContent = "Escribe tu nombre y dos apellidos (mínimo 3 palabras).";
             return;
         }
 
@@ -1281,7 +1285,7 @@ function buscarLoteEnCatalogo(textoNormalizado) {
         );
         if (encontradoPorNum) return encontradoPorNum;
     }
-    return lotesActuales.find(l => textoNormalizado.includes(l.zona.toLowerCase()));
+    return lotesActuales.find(l => textoNormalizado.includes(l.zona.toLocaleLowerCase("es")));
 }
 
 function responderBot(textoForzado) {
@@ -1291,7 +1295,7 @@ function responderBot(textoForzado) {
     agregarMensaje(pregunta, "user-msg", false);
 
     const texto = pregunta
-        .toLowerCase()
+        .toLocaleLowerCase("es")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
 

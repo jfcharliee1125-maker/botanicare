@@ -36,6 +36,11 @@ def obtener_coleccion(nombre):
     return mapa.get((nombre or "").lower())
 
 
+def obtener_rol_peticion():
+    cuerpo = request.get_json(silent=True) or {}
+    return str(request.headers.get("X-Rol") or cuerpo.get("rol") or "").strip().lower()
+
+
 @app.route("/")
 @app.route("/index.html")
 def inicio():
@@ -80,7 +85,7 @@ def registrar_alumno():
     if not payload:
         return jsonify({"error": "No se enviaron datos"}), 400
 
-    nombre = str(payload.get("nombre", "")).strip()
+    nombre = " ".join(str(payload.get("nombre", "")).strip().split())
     grupo = str(payload.get("grupo", "")).strip().upper()
     semestre = str(payload.get("semestre", "")).strip()
     especialidad = str(payload.get("especialidad", "")).strip()
@@ -88,6 +93,10 @@ def registrar_alumno():
 
     if not all([nombre, grupo, semestre, especialidad, numero_control]):
         return jsonify({"error": "Faltan datos obligatorios del alumno"}), 400
+
+    partes_nombre = [p for p in nombre.split(" ") if p]
+    if len(partes_nombre) < 3 or any(len(p) < 2 for p in partes_nombre):
+        return jsonify({"error": "Escribe nombre y dos apellidos (mínimo 3 palabras)"}), 400
 
     datos_limpios = {
         "nombre": nombre,
@@ -189,6 +198,9 @@ def borrar_dato(coleccion, item_id):
     if col is None:
         return jsonify({"error": "Colección no encontrada"}), 404
 
+    if coleccion.lower() == "alu" and obtener_rol_peticion() != "direccion":
+        return jsonify({"error": "Solo Dirección tiene permiso para borrar alumnos"}), 403
+
     try:
         try:
             oid = ObjectId(item_id)
@@ -197,6 +209,11 @@ def borrar_dato(coleccion, item_id):
                 return jsonify({"ok": True, "eliminado": item_id}), 200
         except InvalidId:
             pass
+
+        if coleccion.lower() == "alu":
+            res_ctrl = col.delete_one({"numero_control": str(item_id)})
+            if res_ctrl.deleted_count > 0:
+                return jsonify({"ok": True, "eliminado": item_id}), 200
 
         res_id = col.delete_one({"id": item_id})
         if res_id.deleted_count > 0:

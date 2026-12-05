@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BotaniCare - Administración de Lotes (Dirección)</title>
+<title>BotaniCare - Administración (Dirección)</title>
 
 <script>
 const sesionGuardada = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
@@ -21,7 +21,6 @@ if (!sesionGuardada || sesionGuardada.rol !== "direccion") {
     --panel-inicio: #f6fbf4;
     --panel-fin: #d8efd2;
     --rosa-kawaii: #ffe6f0;
-    --borde-kawaii: #e89ab8;
 }
 
 * {
@@ -97,18 +96,29 @@ body {
     color: #355e38;
 }
 
-.toolbar {
+.section-card {
     background: #ffffff;
     border: 2px solid rgba(46, 125, 50, 0.3);
-    border-radius: 22px;
-    padding: 16px 20px;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 16px rgba(31, 78, 35, 0.08);
+}
+
+.section-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--verde-profundo);
+}
+
+.toolbar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    margin-bottom: 24px;
-    box-shadow: 0 6px 16px rgba(31, 78, 35, 0.08);
+    margin-bottom: 16px;
 }
 
 .search-input {
@@ -132,6 +142,41 @@ body {
     font-weight: 700;
     color: #1b5e20;
     min-height: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2f1df;
+    text-align: left;
+}
+
+th {
+    background: #eff9ed;
+    font-weight: 800;
+}
+
+.btn-borrar-alu {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 10px;
+    background: #ffd6de;
+    color: #8b152b;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.btn-borrar-alu:hover {
+    background: #ffb8c6;
 }
 
 .admin-grid {
@@ -274,19 +319,45 @@ body {
 
     <header class="banner">
         <h1>BotaniCare · Dirección 🌿</h1>
-        <p>Administración de lotes · Modifica nombres/zonas, grupos y encargados en lotes.html</p>
+        <p>Administración de lotes y control de alumnos registrados (permiso exclusivo de Dirección)</p>
     </header>
 
-    <div class="toolbar">
-        <input id="buscadorAdmin" class="search-input" type="text" placeholder="Filtrar por número, zona, grupo o encargado...">
-        <div id="statusMsg" class="status-msg"></div>
-    </div>
+    <section class="section-card">
+        <h2 class="section-title">Alumnos registrados en base de datos (Solo Dirección puede borrar)</h2>
+        <div class="toolbar">
+            <input id="buscadorAlumnos" class="search-input" type="text" placeholder="Buscar alumno por nombre, control, grupo o especialidad...">
+            <div id="aluStatusMsg" class="status-msg"></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>No. Control</th>
+                        <th>Grupo</th>
+                        <th>Semestre</th>
+                        <th>Especialidad</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaAlumnosDir"></tbody>
+            </table>
+        </div>
+    </section>
 
-    <main id="adminGrid" class="admin-grid"></main>
+    <section class="section-card">
+        <h2 class="section-title">Administración de lotes</h2>
+        <div class="toolbar">
+            <input id="buscadorAdmin" class="search-input" type="text" placeholder="Filtrar por número, zona, grupo o encargado...">
+            <div id="statusMsg" class="status-msg"></div>
+        </div>
+        <main id="adminGrid" class="admin-grid"></main>
+    </section>
 </div>
 
 <script>
 const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
 const SESION_KEY = "botanicare_sesion_v1";
 const RUTA_INICIO = "./index.html";
 
@@ -319,6 +390,8 @@ const LOTES_INICIALES = [
     { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
 ];
 
+let alumnosCache = [];
+
 function clonarIniciales() {
     return JSON.parse(JSON.stringify(LOTES_INICIALES));
 }
@@ -328,9 +401,7 @@ function normalizarLote(item) {
     if (Array.isArray(item.responsables)) {
         responsables = item.responsables.map(r => String(r).trim()).filter(Boolean);
     } else if (typeof item.responsable === "string") {
-        const limpio = item.responsable
-            .replace(/^Docentes Responsables:\s*/i, "")
-            .trim();
+        const limpio = item.responsable.replace(/^Docentes Responsables:\s*/i, "").trim();
         if (limpio && limpio.toLowerCase() !== "sin asignar") {
             responsables = limpio.split(",").map(r => r.trim()).filter(Boolean);
         }
@@ -366,9 +437,7 @@ async function guardarLoteEnServidor(lote) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(lote)
         });
-    } catch {
-        // Mantiene respaldo local si el servidor no responde
-    }
+    } catch {}
 }
 
 async function sincronizarLotesDesdeServidor() {
@@ -389,18 +458,39 @@ async function sincronizarLotesDesdeServidor() {
         const combinados = Array.from(mapa.values()).sort((a, b) => Number(a.numero) - Number(b.numero));
         guardarLotes(combinados);
         renderAdmin(document.getElementById("buscadorAdmin").value);
+    } catch {}
+}
+
+function obtenerAlumnosLocales() {
+    try {
+        return JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
     } catch {
-        // Conserva datos locales sin interrumpir la vista
+        return [];
     }
 }
 
-function mostrarAviso(texto) {
-    const el = document.getElementById("statusMsg");
+async function cargarAlumnosDireccion() {
+    alumnosCache = obtenerAlumnosLocales();
+    renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
+    try {
+        const res = await fetch("/api/alu");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+            alumnosCache = data;
+            localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(data));
+            renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
+        }
+    } catch {}
+}
+
+function mostrarAviso(texto, id = "statusMsg") {
+    const el = document.getElementById(id);
     el.textContent = texto;
-    clearTimeout(mostrarAviso._timer);
-    mostrarAviso._timer = setTimeout(() => {
+    clearTimeout(mostrarAviso[id]);
+    mostrarAviso[id] = setTimeout(() => {
         el.textContent = "";
-    }, 3000);
+    }, 3200);
 }
 
 function escaparAttr(val) {
@@ -409,6 +499,75 @@ function escaparAttr(val) {
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+}
+
+async function borrarAlumnoDireccion(numeroControl, nombreAlumno) {
+    const sesion = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+    if (!sesion || sesion.rol !== "direccion") {
+        mostrarAviso("Solo Dirección tiene permiso para borrar alumnos.", "aluStatusMsg");
+        return;
+    }
+
+    if (!confirm(`¿Eliminar permanentemente a "${nombreAlumno}" (Control: ${numeroControl})?`)) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/alu/${encodeURIComponent(numeroControl)}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Rol": "direccion"
+            }
+        });
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            mostrarAviso(errData.error || "No se pudo borrar el alumno en la base de datos.", "aluStatusMsg");
+            return;
+        }
+
+        alumnosCache = alumnosCache.filter(a => String(a.numero_control) !== String(numeroControl));
+        localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(alumnosCache));
+        renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
+        mostrarAviso(`Alumno ${nombreAlumno} eliminado correctamente.`, "aluStatusMsg");
+    } catch {
+        mostrarAviso("Error de conexión al intentar borrar el alumno.", "aluStatusMsg");
+    }
+}
+
+function renderTablaAlumnos(filtro = "") {
+    const tbody = document.getElementById("tablaAlumnosDir");
+    const texto = filtro.trim().toLowerCase();
+
+    const filtrados = alumnosCache.filter(a =>
+        String(a.nombre || "").toLowerCase().includes(texto) ||
+        String(a.numero_control || "").toLowerCase().includes(texto) ||
+        String(a.grupo || "").toLowerCase().includes(texto) ||
+        String(a.especialidad || "").toLowerCase().includes(texto)
+    );
+
+    tbody.innerHTML = "";
+    if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; font-weight:700;">No hay alumnos registrados que coincidan.</td></tr>`;
+        return;
+    }
+
+    filtrados.forEach(a => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${escaparAttr(a.nombre)}</td>
+            <td>${escaparAttr(a.numero_control)}</td>
+            <td>${escaparAttr(a.grupo)}</td>
+            <td>${escaparAttr(a.semestre)}</td>
+            <td>${escaparAttr(a.especialidad)}</td>
+            <td>
+                <button type="button" class="btn-borrar-alu" onclick="borrarAlumnoDireccion('${escaparAttr(a.numero_control)}', '${escaparAttr(a.nombre)}')">
+                    Eliminar
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
 }
 
 document.getElementById("btnLogout").addEventListener("click", () => {
@@ -542,7 +701,12 @@ document.getElementById("buscadorAdmin").addEventListener("input", (e) => {
     renderAdmin(e.target.value);
 });
 
+document.getElementById("buscadorAlumnos").addEventListener("input", (e) => {
+    renderTablaAlumnos(e.target.value);
+});
+
 renderAdmin();
+cargarAlumnosDireccion();
 sincronizarLotesDesdeServidor();
 </script>
 </body>
