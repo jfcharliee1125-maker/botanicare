@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Administración de Lotes (Dirección)</title>
+
+<script>
+const sesionGuardada = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
+if (!sesionGuardada || sesionGuardada.rol !== "direccion") {
+    window.location.replace("./index.html");
+}
+</script>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nav-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.nav-pill.danger {
+    background: #ffe6ec;
+    border-color: #e06c82;
+    color: #8b152b;
+}
+
+.banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 55%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 30px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 24px rgba(31, 78, 35, 0.12);
+}
+
+.banner h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+}
+
+.banner p {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.toolbar {
+    background: #ffffff;
+    border: 2px solid rgba(46, 125, 50, 0.3);
+    border-radius: 22px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 16px rgba(31, 78, 35, 0.08);
+}
+
+.search-input {
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.95rem;
+    color: var(--verde-profundo);
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: var(--verde-esmeralda);
+}
+
+.status-msg {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1b5e20;
+    min-height: 20px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+}
+
+.lote-admin-card {
+    background: #ffffff;
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(31, 78, 35, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lote-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #e2f1df;
+    padding-bottom: 10px;
+}
+
+.lote-badge {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+.field label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 5px;
+}
+
+.field input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.92rem;
+    color: var(--verde-profundo);
+    background: #fbfdfb;
+}
+
+.encargados-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.encargado-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #f2fbf0;
+    border: 1.5px solid #b8deb2;
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.remove-enc-btn {
+    border: none;
+    background: #ffd6de;
+    color: #8b152b;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.add-enc-row {
+    display: flex;
+    gap: 8px;
+}
+
+.add-enc-btn {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--verde-esmeralda);
+    background: #eef9ec;
+    color: var(--verde-profundo);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 0.88rem;
+}
+
+.save-lote-btn {
+    margin-top: 4px;
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(46, 125, 50, 0.24);
+}
+
+.save-lote-btn:hover {
+    filter: brightness(1.05);
+}
+
+.empty-enc {
+    font-size: 0.85rem;
+    color: #6b7d6c;
+    font-style: italic;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <div class="nav-group">
+            <a class="nav-pill" href="./index.html">← Inicio</a>
+            <a class="nav-pill" href="./lotes.html">Ver lotes</a>
+        </div>
+        <div class="nav-group">
+            <button id="btnRestaurar" class="nav-pill danger" type="button">Restaurar lotes originales</button>
+            <button id="btnLogout" class="nav-pill" type="button">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <header class="banner">
+        <h1>BotaniCare · Dirección 🌿</h1>
+        <p>Administración de lotes · Modifica nombres/zonas, grupos y encargados en lotes.html</p>
+    </header>
+
+    <div class="toolbar">
+        <input id="buscadorAdmin" class="search-input" type="text" placeholder="Filtrar por número, zona, grupo o encargado...">
+        <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <main id="adminGrid" class="admin-grid"></main>
+</div>
+
+<script>
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+const SESION_KEY = "botanicare_sesion_v1";
+const RUTA_INICIO = "./index.html";
+
+const LOTES_INICIALES = [
+    { numero: "00", zona: "Rosas", grupo: "1A", responsables: ["Xochilt Judith Alor Cadena", "Silvia del Carmen Monjaraz Nizimura"] },
+    { numero: "01", zona: "Jardín Etnobotánico", grupo: "3J, 1M", responsables: ["Nancy Rocío Castillo López", "Shaira Guadalupe Rodríguez Rojas"] },
+    { numero: "02", zona: "Cítricos", grupo: "3D", responsables: ["Teresa de Jesús Hernández Munguía"] },
+    { numero: "03", zona: "Jardín Conservador", grupo: "1J", responsables: ["Martha Elena Cervantes Oseguera"] },
+    { numero: "04", zona: "Varias Especies", grupo: "5H", responsables: ["Eduardo Felipe Sánchez"] },
+    { numero: "05", zona: "Caladios y Lirios", grupo: "5J", responsables: ["Aldo Javier Rodríguez Juárez", "Lizbeth Jiménez García"] },
+    { numero: "06", zona: "Hierbas e Infusiones", grupo: "5G", responsables: ["Melina Yamileth Vicente Hernández", "Daniela Robles Hernández"] },
+    { numero: "07", zona: "Enredaderas", grupo: "5D", responsables: ["Yaner Aray de León Magariño", "Ana Isabel Hernández Jacobo"] },
+    { numero: "08", zona: "Jardín Tropical", grupo: "3C, 5C", responsables: ["Abraham Candelaria Cruz", "Jorge Juan Chiñas Márquez"] },
+    { numero: "09", zona: "Bugambilias", grupo: "3F, 5K", responsables: ["Angélica Rosaldo Martínez", "Katya Itzel Marín Aguilar"] },
+    { numero: "10", zona: "Orquídeas", grupo: "5E", responsables: ["Ana Martha Mares Cabra"] },
+    { numero: "11", zona: "Frutas y Verduras", grupo: "1B, 5B", responsables: ["José Manuel Aguirre Rodríguez", "Benjamín Aguirre Rodríguez"] },
+    { numero: "12", zona: "Hortalizas", grupo: "3H", responsables: ["María Eugenia Romay Castillo"] },
+    { numero: "13", zona: "Cactáceas y Suculentas", grupo: "1H", responsables: ["Michelle Guadalupe Portilla Guerrero"] },
+    { numero: "14", zona: "Plantas Aromáticas", grupo: "5F, 3K", responsables: ["Paula Luciana Hernández Juárez", "Andrea Hernández Martínez"] },
+    { numero: "15", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "16", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "17", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "18", zona: "Medicinales y Combustibles", grupo: "3I, 3B", responsables: ["María del Carmen Cortés Alvarado", "Martha Paxtián Díaz"] },
+    { numero: "19", zona: "Composta", grupo: "Todos", responsables: ["Todos"] },
+    { numero: "20", zona: "Rosas del Desierto", grupo: "1G", responsables: ["Esmeralda López Valdivieso"] },
+    { numero: "21", zona: "Polinizadores", grupo: "3A, 5I", responsables: ["Elvia Lizeth Hipólito Hernández", "Andrea García Rojas"] },
+    { numero: "22", zona: "Hortalizas", grupo: "1I", responsables: ["Ángeles Alavez Orozco"] },
+    { numero: "23", zona: "Espacio Lúdico", grupo: "1K", responsables: ["Crescencio Alejandro Bringas Rojas"] },
+    { numero: "24", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
+];
+
+function clonarIniciales() {
+    return JSON.parse(JSON.stringify(LOTES_INICIALES));
+}
+
+function normalizarLote(item) {
+    let responsables = [];
+    if (Array.isArray(item.responsables)) {
+        responsables = item.responsables.map(r => String(r).trim()).filter(Boolean);
+    } else if (typeof item.responsable === "string") {
+        const limpio = item.responsable
+            .replace(/^Docentes Responsables:\s*/i, "")
+            .trim();
+        if (limpio && limpio.toLowerCase() !== "sin asignar") {
+            responsables = limpio.split(",").map(r => r.trim()).filter(Boolean);
+        }
+    }
+    return {
+        numero: String(item.numero),
+        zona: String(item.zona || "Sin Asignar"),
+        grupo: String(item.grupo || "Sin Asignar"),
+        responsables
+    };
+}
+
+function obtenerLotes() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados) && guardados.length > 0) {
+            return guardados.map(normalizarLote);
+        }
+    } catch {}
+    const inicial = clonarIniciales();
+    localStorage.setItem(LOTES_STORAGE_KEY, JSON.stringify(inicial));
+    return inicial;
+}
+
+function guardarLotes(lotes) {
+    localStorage.setItem(LOTES_STORAGE_KEY, JSON.stringify(lotes));
+}
+
+async function guardarLoteEnServidor(lote) {
+    try {
+        await fetch("/api/lotes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(lote)
+        });
+    } catch {
+        // Mantiene respaldo local si el servidor no responde
+    }
+}
+
+async function sincronizarLotesDesdeServidor() {
+    try {
+        const res = await fetch("/api/lotes");
+        if (!res.ok) return;
+        const remotos = await res.json();
+        if (!Array.isArray(remotos) || remotos.length === 0) return;
+
+        const mapa = new Map(obtenerLotes().map(l => [l.numero, l]));
+        remotos.forEach(item => {
+            if (item && item.numero !== undefined) {
+                const norm = normalizarLote(item);
+                mapa.set(norm.numero, norm);
+            }
+        });
+
+        const combinados = Array.from(mapa.values()).sort((a, b) => Number(a.numero) - Number(b.numero));
+        guardarLotes(combinados);
+        renderAdmin(document.getElementById("buscadorAdmin").value);
+    } catch {
+        // Conserva datos locales sin interrumpir la vista
+    }
+}
+
+function mostrarAviso(texto) {
+    const el = document.getElementById("statusMsg");
+    el.textContent = texto;
+    clearTimeout(mostrarAviso._timer);
+    mostrarAviso._timer = setTimeout(() => {
+        el.textContent = "";
+    }, 3000);
+}
+
+function escaparAttr(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+document.getElementById("btnLogout").addEventListener("click", () => {
+    localStorage.removeItem(SESION_KEY);
+    window.location.href = RUTA_INICIO;
+});
+
+document.getElementById("btnRestaurar").addEventListener("click", () => {
+    if (!confirm("¿Restaurar todos los lotes a su nombre, grupo y encargados originales?")) return;
+    const base = clonarIniciales();
+    guardarLotes(base);
+    base.forEach(l => guardarLoteEnServidor(l));
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso("Lotes restaurados a su configuración original.");
+});
+
+function agregarEncargado(numeroLote) {
+    const input = document.getElementById(`nuevoEnc_${numeroLote}`);
+    const nombre = (input?.value || "").trim();
+    if (!nombre) return;
+
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.responsables.push(nombre);
+    guardarLotes(lotes);
+    guardarLoteEnServidor(lote);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Encargado agregado al Lote ${numeroLote}.`);
+}
+
+function eliminarEncargado(numeroLote, indice) {
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.responsables.splice(indice, 1);
+    guardarLotes(lotes);
+    guardarLoteEnServidor(lote);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Encargado eliminado del Lote ${numeroLote}.`);
+}
+
+function guardarCambiosLote(numeroLote) {
+    const zonaInput = document.getElementById(`zona_${numeroLote}`);
+    const grupoInput = document.getElementById(`grupo_${numeroLote}`);
+
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.zona = (zonaInput?.value || "").trim() || "Sin Asignar";
+    lote.grupo = (grupoInput?.value || "").trim() || "Sin Asignar";
+
+    guardarLotes(lotes);
+    guardarLoteEnServidor(lote);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Cambios guardados en Lote ${numeroLote} (${lote.zona}).`);
+}
+
+function renderAdmin(filtro = "") {
+    const grid = document.getElementById("adminGrid");
+    const texto = filtro.trim().toLowerCase();
+    const lotes = obtenerLotes();
+
+    const filtrados = lotes.filter(l =>
+        l.numero.toLowerCase().includes(texto) ||
+        l.zona.toLowerCase().includes(texto) ||
+        l.grupo.toLowerCase().includes(texto) ||
+        l.responsables.some(r => r.toLowerCase().includes(texto))
+    );
+
+    grid.innerHTML = "";
+    if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; font-weight:700;">No hay lotes que coincidan con la búsqueda.</p>`;
+        return;
+    }
+
+    filtrados.forEach(lote => {
+        const chipsHtml = lote.responsables.length > 0
+            ? lote.responsables.map((enc, idx) => `
+                <div class="encargado-chip">
+                    <span>${escaparAttr(enc)}</span>
+                    <button
+                        type="button"
+                        class="remove-enc-btn"
+                        title="Eliminar encargado"
+                        onclick="eliminarEncargado('${escaparAttr(lote.numero)}', ${idx})"
+                    >×</button>
+                </div>
+            `).join("")
+            : `<div class="empty-enc">Sin encargados asignados</div>`;
+
+        const card = document.createElement("article");
+        card.className = "lote-admin-card";
+        card.innerHTML = `
+            <div class="lote-card-header">
+                <span class="lote-badge">Lote ${escaparAttr(lote.numero)}</span>
+                <small style="font-weight:700; color:#355e38;">${escaparAttr(lote.zona)}</small>
+            </div>
+
+            <div class="field">
+                <label for="zona_${escaparAttr(lote.numero)}">Nombre / Zona del lote</label>
+                <input id="zona_${escaparAttr(lote.numero)}" type="text" value="${escaparAttr(lote.zona)}">
+            </div>
+
+            <div class="field">
+                <label for="grupo_${escaparAttr(lote.numero)}">Grupos asignados</label>
+                <input id="grupo_${escaparAttr(lote.numero)}" type="text" value="${escaparAttr(lote.grupo)}" placeholder="Ej. 1A, 3J o Sin Asignar">
+            </div>
+
+            <div class="field">
+                <label>Encargados / Docentes</label>
+                <div class="encargados-list">${chipsHtml}</div>
+                <div class="add-enc-row">
+                    <input id="nuevoEnc_${escaparAttr(lote.numero)}" type="text" placeholder="Nombre de nuevo encargado">
+                    <button type="button" class="add-enc-btn" onclick="agregarEncargado('${escaparAttr(lote.numero)}')">+ Agregar</button>
+                </div>
+            </div>
+
+            <button type="button" class="save-lote-btn" onclick="guardarCambiosLote('${escaparAttr(lote.numero)}')">
+                Guardar cambios del Lote ${escaparAttr(lote.numero)}
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+document.getElementById("buscadorAdmin").addEventListener("input", (e) => {
+    renderAdmin(e.target.value);
+});
+
+renderAdmin();
+sincronizarLotesDesdeServidor();
+</script>
+</body>
+</html>

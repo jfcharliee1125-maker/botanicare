@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Lotes</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.page-wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.back-btn {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.18);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.back-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+.search-box {
+    flex: 1;
+    max-width: 340px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.3);
+    background: #ffffff;
+    color: var(--verde-profundo);
+    font-size: 0.95rem;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(31, 78, 35, 0.08);
+}
+
+.search-box:focus {
+    border-color: var(--verde-esmeralda);
+}
+
+.kawaii-banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 50%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 32px;
+    padding: 24px 28px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(31, 78, 35, 0.14);
+    margin-bottom: 32px;
+}
+
+.kawaii-ribbon {
+    display: inline-block;
+    background: #ffd1e3;
+    color: #5e233b;
+    border: 2px solid var(--borde-kawaii);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.kawaii-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+    letter-spacing: -0.5px;
+}
+
+.kawaii-sub {
+    margin-top: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.kawaii-hearts {
+    margin-top: 8px;
+    font-size: 1.2rem;
+    letter-spacing: 6px;
+}
+
+.lotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 24px;
+}
+
+.lote-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f1faee 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 18px 16px 20px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 8px 18px rgba(31, 78, 35, 0.14);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.lote-card::before {
+    content: "✿";
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 1rem;
+    color: var(--borde-kawaii);
+}
+
+.lote-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 24px rgba(31, 78, 35, 0.22);
+    border-color: var(--borde-kawaii);
+}
+
+.lote-numero {
+    display: inline-block;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.lote-zona {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+    margin-bottom: 6px;
+}
+
+.lote-grupo {
+    font-size: 0.88rem;
+    color: #456b48;
+    font-weight: 600;
+}
+
+.lote-pendientes-pill {
+    margin-top: 10px;
+    display: inline-block;
+    background: #fff0f6;
+    color: #6b2441;
+    border: 1.5px solid var(--borde-kawaii);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 36, 17, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+}
+
+.modal-card {
+    background: linear-gradient(165deg, #ffffff 0%, var(--rosa-kawaii) 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 28px;
+    padding: 26px;
+    max-width: 410px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.28);
+}
+
+.modal-card h2 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+}
+
+.modal-zona-destacada {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-bottom: 14px;
+}
+
+.modal-info {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-bottom: 18px;
+}
+
+.pendientes-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(46, 125, 50, 0.3);
+    font-weight: 800;
+    color: #6b2441;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.close-modal-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 999px;
+    background: #e6ebe5;
+    color: #2c3e2b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ver-tareas-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+}
+
+@media (max-width: 600px) {
+    .kawaii-title {
+        font-size: 1.9rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+    <div class="top-actions">
+        <button class="back-btn" type="button" onclick="window.location.href='index.html'">
+            ← Pantalla Principal
+        </button>
+        <input id="buscadorLotes" class="search-box" type="text" placeholder="Buscar lote o zona (ej. Hortalizas, 03)...">
+    </div>
+
+    <header class="kawaii-banner">
+        <div class="kawaii-ribbon">🌸 Catálogo de Lotes 🌸</div>
+        <h1 class="kawaii-title">🌿  BotaniCare 🌿</h1>
+        <div class="kawaii-hearts">♡ ✿ ♡ 🌿 ♡ ✿ ♡</div>
+    </header>
+
+    <main id="lotesGrid" class="lotes-grid"></main>
+</div>
+
+<div id="loteModal" class="modal-overlay">
+    <div class="modal-card">
+        <h2 id="modalTitulo">Lote</h2>
+        <div id="modalZona" class="modal-zona-destacada"></div>
+        <div class="modal-info">
+            <p><strong>Grupo asignado:</strong> <span id="modalGrupo"></span></p>
+            <p><strong>Responsable / Docentes:</strong> <span id="modalResponsable"></span></p>
+            <p id="modalPendientes" class="pendientes-box">Tareas pendientes: 0</p>
+        </div>
+        <div class="modal-actions">
+            <button id="cerrarModal" class="close-modal-btn" type="button">Cerrar</button>
+            <button id="irVerTareas" class="ver-tareas-btn" type="button">Ver tareas</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = "botanicare_tareas_v1";
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+let loteSeleccionadoActual = null;
+
+const lotesPorDefecto = [
+    { numero: "00", zona: "Rosas", grupo: "1A", responsables: ["Xochilt Judith Alor Cadena", "Silvia del Carmen Monjaraz Nizimura"] },
+    { numero: "01", zona: "Jardín Etnobotánico", grupo: "3J, 1M", responsables: ["Nancy Rocío Castillo López", "Shaira Guadalupe Rodríguez Rojas"] },
+    { numero: "02", zona: "Cítricos", grupo: "3D", responsables: ["Teresa de Jesús Hernández Munguía"] },
+    { numero: "03", zona: "Jardín Conservador", grupo: "1J", responsables: ["Martha Elena Cervantes Oseguera"] },
+    { numero: "04", zona: "Varias Especies", grupo: "5H", responsables: ["Eduardo Felipe Sánchez"] },
+    { numero: "05", zona: "Caladios y Lirios", grupo: "5J", responsables: ["Aldo Javier Rodríguez Juárez", "Lizbeth Jiménez García"] },
+    { numero: "06", zona: "Hierbas e Infusiones", grupo: "5G", responsables: ["Melina Yamileth Vicente Hernández", "Daniela Robles Hernández"] },
+    { numero: "07", zona: "Enredaderas", grupo: "5D", responsables: ["Yaner Aray de León Magariño", "Ana Isabel Hernández Jacobo"] },
+    { numero: "08", zona: "Jardín Tropical", grupo: "3C, 5C", responsables: ["Abraham Candelaria Cruz", "Jorge Juan Chiñas Márquez"] },
+    { numero: "09", zona: "Bugambilias", grupo: "3F, 5K", responsables: ["Angélica Rosaldo Martínez", "Katya Itzel Marín Aguilar"] },
+    { numero: "10", zona: "Orquídeas", grupo: "5E", responsables: ["Ana Martha Mares Cabra"] },
+    { numero: "11", zona: "Frutas y Verduras", grupo: "1B, 5B", responsables: ["José Manuel Aguirre Rodríguez", "Benjamín Aguirre Rodríguez"] },
+    { numero: "12", zona: "Hortalizas", grupo: "3H", responsables: ["María Eugenia Romay Castillo"] },
+    { numero: "13", zona: "Cactáceas y Suculentas", grupo: "1H", responsables: ["Michelle Guadalupe Portilla Guerrero"] },
+    { numero: "14", zona: "Plantas Aromáticas", grupo: "5F, 3K", responsables: ["Paula Luciana Hernández Juárez", "Andrea Hernández Martínez"] },
+    { numero: "15", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "16", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "17", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "18", zona: "Medicinales y Combustibles", grupo: "3I, 3B", responsables: ["María del Carmen Cortés Alvarado", "Martha Paxtián Díaz"] },
+    { numero: "19", zona: "Composta", grupo: "Todos", responsables: ["Todos"] },
+    { numero: "20", zona: "Rosas del Desierto", grupo: "1G", responsables: ["Esmeralda López Valdivieso"] },
+    { numero: "21", zona: "Polinizadores", grupo: "3A, 5I", responsables: ["Elvia Lizeth Hipólito Hernández", "Andrea García Rojas"] },
+    { numero: "22", zona: "Hortalizas", grupo: "1I", responsables: ["Ángeles Alavez Orozco"] },
+    { numero: "23", zona: "Espacio Lúdico", grupo: "1K", responsables: ["Crescencio Alejandro Bringas Rojas"] },
+    { numero: "24", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
+];
+
+function formatearLote(item) {
+    let textoResponsable = "Sin Asignar";
+    if (Array.isArray(item.responsables)) {
+        textoResponsable = item.responsables.length > 0 ? item.responsables.join(", ") : "Sin Asignar";
+    } else if (typeof item.responsable === "string" && item.responsable.trim()) {
+        textoResponsable = item.responsable.trim();
+    }
+    return {
+        numero: String(item.numero),
+        zona: String(item.zona || "Sin Asignar"),
+        grupo: String(item.grupo || "Sin Asignar"),
+        responsable: textoResponsable
+    };
+}
+
+function obtenerLotesActuales() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados) && guardados.length > 0) {
+            return guardados.map(formatearLote);
+        }
+    } catch {}
+    return lotesPorDefecto.map(formatearLote);
+}
+
+function obtenerPendientesPorLote(numeroLote) {
+    try {
+        const tareas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const ahora = Date.now();
+        return tareas.filter(t => t.lote === numeroLote && !t.completada && ahora < t.fechaLimite).length;
+    } catch {
+        return 0;
+    }
+}
+
+const grid = document.getElementById("lotesGrid");
+const buscador = document.getElementById("buscadorLotes");
+const modal = document.getElementById("loteModal");
+
+function renderLotes(filtro = "") {
+    const texto = filtro.trim().toLowerCase();
+    const lotesData = obtenerLotesActuales();
+    grid.innerHTML = "";
+
+    const filtrados = lotesData.filter(lote =>
+        lote.numero.toLowerCase().includes(texto) ||
+        lote.zona.toLowerCase().includes(texto) ||
+        lote.grupo.toLowerCase().includes(texto) ||
+        lote.responsable.toLowerCase().includes(texto)
+    );
+
+    if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; font-weight:700;">No se encontraron lotes con ese filtro 🌱</p>`;
+        return;
+    }
+
+    filtrados.forEach(lote => {
+        const pendientes = obtenerPendientesPorLote(lote.numero);
+        const card = document.createElement("article");
+        card.className = "lote-card";
+        card.innerHTML = `
+            <div class="lote-numero">Lote ${lote.numero}</div>
+            <div class="lote-zona">(${lote.zona})</div>
+            <div class="lote-grupo">Grupo: ${lote.grupo}</div>
+            <div class="lote-pendientes-pill">Tareas pendientes: ${pendientes}</div>
+        `;
+        card.addEventListener("click", () => abrirModal(lote));
+        grid.appendChild(card);
+    });
+}
+
+function abrirModal(lote) {
+    loteSeleccionadoActual = lote.numero;
+    const pendientes = obtenerPendientesPorLote(lote.numero);
+    document.getElementById("modalTitulo").textContent = `Lote ${lote.numero}`;
+    document.getElementById("modalZona").textContent = `Zona: "${lote.zona}"`;
+    document.getElementById("modalGrupo").textContent = lote.grupo;
+    document.getElementById("modalResponsable").textContent = lote.responsable;
+    document.getElementById("modalPendientes").textContent = `Tareas pendientes: ${pendientes}`;
+    modal.style.display = "flex";
+}
+
+document.getElementById("cerrarModal").addEventListener("click", () => {
+    modal.style.display = "none";
+});
+
+document.getElementById("irVerTareas").addEventListener("click", () => {
+    if (loteSeleccionadoActual) {
+        window.location.href = `tareas.html?lote=${encodeURIComponent(loteSeleccionadoActual)}`;
+    }
+});
+
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+});
+
+buscador.addEventListener("input", (e) => {
+    renderLotes(e.target.value);
+});
+
+renderLotes();
+</script>
+
+</body>
+</html>

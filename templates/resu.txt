@@ -1,0 +1,3000 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1b3b1e;
+}
+
+.container {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    background: #0f2411;
+}
+
+.sidebar {
+    width: 340px;
+    min-width: 300px;
+    height: 100%;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 28px;
+    position: relative;
+    z-index: 5;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+}
+
+.logo {
+    width: 100%;
+    text-align: center;
+    color: var(--verde-profundo);
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid rgba(46, 125, 50, 0.25);
+    text-shadow: 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+.logo::after {
+    content: " 🌿";
+    font-size: 2rem;
+}
+
+.menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    margin: auto 0;
+}
+
+.btn {
+    width: 100%;
+    height: 92px;
+    border: none;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #68c447 0%, #3b9138 60%, #26692b 100%);
+    color: #ffffff;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(38, 105, 43, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-4px) scale(1.02);
+    filter: brightness(1.06);
+    box-shadow: 0 12px 24px rgba(31, 78, 35, 0.42);
+}
+
+.btn:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+.sidebar-footer {
+    font-size: 0.85rem;
+    color: var(--verde-esmeralda);
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.main-content {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-content::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 65px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(216, 239, 210, 0.4), transparent);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.top-right-controls {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    z-index: 10;
+}
+
+.incidencias-pill {
+    display: none;
+    background: #ffe6ec;
+    color: #8b152b;
+    border: 2px solid #e06c82;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    box-shadow: 0 4px 12px rgba(139, 21, 43, 0.16);
+}
+
+.login-bar {
+    background: linear-gradient(135deg, var(--verde-suave-1) 0%, var(--verde-suave-2) 100%);
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #163612;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(46, 125, 50, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.login-bar:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+}
+
+.logout-pill {
+    display: none;
+    background: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #1f4e23;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.video-container {
+    width: 100%;
+    height: 100%;
+}
+
+.video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 25, 12, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(3px);
+    padding: 16px;
+}
+
+.modal-box {
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 24px;
+    border: 2px solid var(--verde-suave-2);
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.3);
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.modal-box h2 {
+    color: var(--verde-profundo);
+    margin-bottom: 14px;
+}
+
+.rol-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.rol-btn {
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 2px solid #c6dac2;
+    background: #f5fbf4;
+    color: var(--verde-profundo);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.rol-btn.activo {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    border-color: var(--verde-esmeralda);
+}
+
+.modal-box input,
+.modal-box select {
+    width: 100%;
+    padding: 10px 13px;
+    margin-bottom: 10px;
+    border: 1.5px solid #c6dac2;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    color: var(--verde-profundo);
+    background: #ffffff;
+}
+
+.modal-error {
+    color: #9e1b32;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-height: 18px;
+    margin-bottom: 6px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.btn-confirm {
+    background: linear-gradient(135deg, #56b842, #2e7d32);
+    color: #ffffff;
+}
+
+.btn-cancel {
+    background: #e6ebe5;
+    color: #2c3e2b;
+}
+
+@media (max-width: 820px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        padding: 20px;
+        gap: 14px;
+    }
+
+    .logo {
+        font-size: 1.9rem;
+        padding-bottom: 10px;
+    }
+
+    .menu {
+        flex-direction: row;
+        gap: 14px;
+    }
+
+    .btn {
+        height: 62px;
+        font-size: 1.15rem;
+        border-radius: 20px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        flex: 1;
+        width: 100%;
+    }
+
+    .main-content::before {
+        display: none;
+    }
+
+    .top-right-controls {
+        top: 14px;
+        right: 14px;
+    }
+
+    .login-bar {
+        padding: 9px 18px;
+        font-size: 0.88rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <div class="logo">BotaniCare</div>
+
+        <nav class="menu">
+            <button class="btn" type="button" onclick="window.location.href='lotes.html'">
+                Lote
+            </button>
+
+            <button class="btn" type="button" onclick="window.location.href='tareas.html'">
+                Tareas
+            </button>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+        <div class="top-right-controls">
+            <div id="incidenciasBadge" class="incidencias-pill">Incidencias: 0</div>
+            <button id="btnLogin" class="login-bar" type="button">Iniciar sesión</button>
+            <button id="btnLogoutMain" class="logout-pill" type="button">Cerrar sesión</button>
+        </div>
+
+        <div class="video-container">
+            <video
+                id="botaniVideo"
+                autoplay
+                muted
+                loop
+                playsinline
+                disablePictureInPicture>
+                <source src="j.mp4" type="video/mp4">
+                Tu navegador no soporta video HTML5.
+            </video>
+        </div>
+    </main>
+
+</div>
+
+<div id="loginModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Iniciar sesión</h2>
+
+        <div class="rol-selector">
+            <button type="button" id="rolMaestroBtn" class="rol-btn activo">Maestro</button>
+            <button type="button" id="rolDireccionBtn" class="rol-btn">Dirección</button>
+            <button type="button" id="rolAlumnoBtn" class="rol-btn">Alumno</button>
+        </div>
+
+        <!-- Formulario Maestro / Dirección -->
+        <div id="formStaff">
+            <input type="email" id="correoStaff" placeholder="Correo">
+            <input type="password" id="passStaff" placeholder="Contraseña">
+        </div>
+
+        <!-- Formulario Alumno -->
+        <div id="formAlumno" style="display: none;">
+            <input type="text" id="aluNombre" placeholder="Nombre completo">
+            <input type="text" id="aluGrupo" placeholder="Grupo">
+            <input type="text" id="aluSemestre" placeholder="Semestre">
+            <select id="aluEspecialidad" aria-label="Especialidad">
+                <option value="" disabled selected>Especialidad</option>
+                <option value="Programación">Programación</option>
+                <option value="Laboratorista">Laboratorista</option>
+                <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                <option value="Electricidad">Electricidad</option>
+                <option value="Comercio">Comercio</option>
+            </select>
+            <input
+                type="text"
+                id="aluControl"
+                inputmode="numeric"
+                maxlength="14"
+                placeholder="Número de control">
+        </div>
+
+        <div id="loginError" class="modal-error"></div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-confirm" id="confirmLogin">Entrar</button>
+            <button type="button" class="btn-cancel" id="closeModal">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const SESION_KEY = "botanicare_sesion_v1";
+const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
+const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
+const API_URL = "";
+
+const video = document.getElementById("botaniVideo");
+if (video) {
+    video.controls = false;
+    video.addEventListener("contextmenu", (e) => e.preventDefault());
+    video.addEventListener("pause", () => {
+        video.play().catch(() => {});
+    });
+    window.addEventListener("load", () => {
+        video.play().catch(() => {});
+    });
+}
+
+let rolSeleccionado = "maestro";
+const rolMaestroBtn = document.getElementById("rolMaestroBtn");
+const rolDireccionBtn = document.getElementById("rolDireccionBtn");
+const rolAlumnoBtn = document.getElementById("rolAlumnoBtn");
+const formStaff = document.getElementById("formStaff");
+const formAlumno = document.getElementById("formAlumno");
+const loginError = document.getElementById("loginError");
+const btnLogin = document.getElementById("btnLogin");
+const btnLogoutMain = document.getElementById("btnLogoutMain");
+const incidenciasBadge = document.getElementById("incidenciasBadge");
+const loginModal = document.getElementById("loginModal");
+
+const aluNombreInput = document.getElementById("aluNombre");
+const aluGrupoInput = document.getElementById("aluGrupo");
+const aluSemestreInput = document.getElementById("aluSemestre");
+const aluControlInput = document.getElementById("aluControl");
+
+aluNombreInput.addEventListener("input", () => {
+    aluNombreInput.value = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "");
+});
+
+aluGrupoInput.addEventListener("input", () => {
+    const val = aluGrupoInput.value.trim().toUpperCase();
+    if (val && !/^[A-F]$/.test(val)) {
+        loginError.textContent = "El campo Grupo debe ser rellenado con literal (A a F).";
+    } else if (loginError.textContent.includes("Grupo")) {
+        loginError.textContent = "";
+    }
+});
+
+aluSemestreInput.addEventListener("input", () => {
+    const val = aluSemestreInput.value.trim();
+    if (val && !/^[1-6]$/.test(val)) {
+        loginError.textContent = "El campo Semestre debe ser rellenado con número (1 a 6).";
+    } else if (loginError.textContent.includes("Semestre")) {
+        loginError.textContent = "";
+    }
+});
+
+aluControlInput.addEventListener("input", () => {
+    aluControlInput.value = aluControlInput.value.replace(/\D/g, "").slice(0, 14);
+});
+
+function obtenerIncidenciasAlumno(sesion) {
+    if (!sesion || sesion.rol !== "alumno") return 0;
+    const mapa = JSON.parse(localStorage.getItem(INCIDENCIAS_KEY) || "{}");
+    const porControl = mapa[sesion.numero_control] || 0;
+    const porNombre = mapa[(sesion.nombre || "").toLowerCase()] || mapa[sesion.nombre] || 0;
+    return Math.max(porControl, porNombre);
+}
+
+function actualizarEstadoUI() {
+    const sesion = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+    if (sesion && sesion.rol === "maestro") {
+        btnLogin.textContent = "Maestro · Ir a panel";
+        btnLogoutMain.style.display = "inline-block";
+        incidenciasBadge.style.display = "none";
+    } else if (sesion && sesion.rol === "direccion") {
+        btnLogin.textContent = "Dirección · Admin lotes";
+        btnLogoutMain.style.display = "inline-block";
+        incidenciasBadge.style.display = "none";
+    } else if (sesion && sesion.rol === "alumno") {
+        const totalInc = obtenerIncidenciasAlumno(sesion);
+        btnLogin.textContent = `Alumno: ${sesion.nombre}`;
+        incidenciasBadge.textContent = `Incidencias: ${totalInc}`;
+        incidenciasBadge.style.display = "inline-block";
+        btnLogoutMain.style.display = "inline-block";
+    } else {
+        btnLogin.textContent = "Iniciar sesión";
+        incidenciasBadge.style.display = "none";
+        btnLogoutMain.style.display = "none";
+    }
+}
+
+function seleccionarRol(rol) {
+    rolSeleccionado = rol;
+    rolMaestroBtn.classList.toggle("activo", rol === "maestro");
+    rolDireccionBtn.classList.toggle("activo", rol === "direccion");
+    rolAlumnoBtn.classList.toggle("activo", rol === "alumno");
+
+    if (rol === "alumno") {
+        formAlumno.style.display = "block";
+        formStaff.style.display = "none";
+    } else {
+        formStaff.style.display = "block";
+        formAlumno.style.display = "none";
+    }
+    loginError.textContent = "";
+}
+
+rolMaestroBtn.addEventListener("click", () => seleccionarRol("maestro"));
+rolDireccionBtn.addEventListener("click", () => seleccionarRol("direccion"));
+rolAlumnoBtn.addEventListener("click", () => seleccionarRol("alumno"));
+
+btnLogin.addEventListener("click", () => {
+    const sesion = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+    if (sesion && sesion.rol === "maestro") {
+        window.location.href = "a.html";
+        return;
+    }
+    if (sesion && sesion.rol === "direccion") {
+        window.location.href = "di.html";
+        return;
+    }
+    loginError.textContent = "";
+    loginModal.style.display = "flex";
+});
+
+btnLogoutMain.addEventListener("click", () => {
+    localStorage.removeItem(SESION_KEY);
+    actualizarEstadoUI();
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+    loginModal.style.display = "none";
+});
+
+async function registrarAlumnoEnBD(alumnoData) {
+    const lista = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
+    const idx = lista.findIndex(a => a.numero_control === alumnoData.numero_control);
+    if (idx >= 0) lista[idx] = alumnoData;
+    else lista.push(alumnoData);
+    localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(lista));
+
+    if (API_URL) {
+        try {
+            await fetch(`${API_URL}/api/alu/registro`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(alumnoData)
+            });
+        } catch (err) {
+            console.warn("Backend no conectado aún; guardado en respaldo local.", err);
+        }
+    }
+}
+
+document.getElementById("confirmLogin").addEventListener("click", async () => {
+    loginError.textContent = "";
+
+    if (rolSeleccionado === "maestro" || rolSeleccionado === "direccion") {
+        const correo = document.getElementById("correoStaff").value.trim().toLowerCase();
+        const pass = document.getElementById("passStaff").value;
+
+        if (!correo.includes("@")) {
+            loginError.textContent = "El correo debe llevar un @.";
+            return;
+        }
+
+        if (correo === "direc@gmail.com" && pass === "234567") {
+            localStorage.setItem(SESION_KEY, JSON.stringify({
+                rol: "direccion",
+                correo
+            }));
+            loginModal.style.display = "none";
+            window.location.href = "di.html";
+            return;
+        }
+
+        if ((correo === "mm@gmail.com" || correo === "mv@gmail.com") && pass === "123456") {
+            const turno = correo === "mm@gmail.com" ? "matutino" : "vespertino";
+            localStorage.setItem(SESION_KEY, JSON.stringify({
+                rol: "maestro",
+                correo,
+                turno
+            }));
+            loginModal.style.display = "none";
+            window.location.href = "a.html";
+            return;
+        }
+
+        loginError.textContent = "Usa la cuenta y contraseña correctas.";
+    } else {
+        const nombre = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "").trim();
+        const grupo = aluGrupoInput.value.trim().toUpperCase();
+        const semestre = aluSemestreInput.value.trim();
+        const especialidad = document.getElementById("aluEspecialidad").value;
+        const numero_control = aluControlInput.value.replace(/\D/g, "").slice(0, 14);
+
+        if (!nombre || !grupo || !semestre || !especialidad || !numero_control) {
+            loginError.textContent = "Completa todos los campos del alumno.";
+            return;
+        }
+
+        if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(nombre)) {
+            loginError.textContent = "El nombre solo debe contener letras.";
+            return;
+        }
+
+        if (!/^[A-F]$/.test(grupo)) {
+            loginError.textContent = "El campo Grupo debe ser rellenado con literal (A a F).";
+            return;
+        }
+
+        if (!/^[1-6]$/.test(semestre)) {
+            loginError.textContent = "El campo Semestre debe ser rellenado con número (1 a 6).";
+            return;
+        }
+
+        if (!/^\d{1,14}$/.test(numero_control)) {
+            loginError.textContent = "El número de control solo debe contener números.";
+            return;
+        }
+
+        const alumno = { nombre, grupo, semestre, especialidad, numero_control };
+        await registrarAlumnoEnBD(alumno);
+
+        localStorage.setItem(SESION_KEY, JSON.stringify({
+            rol: "alumno",
+            ...alumno
+        }));
+
+        loginModal.style.display = "none";
+        actualizarEstadoUI();
+    }
+});
+
+window.addEventListener("click", (e) => {
+    if (e.target === loginModal) {
+        loginModal.style.display = "none";
+    }
+});
+
+actualizarEstadoUI();
+setInterval(actualizarEstadoUI, 1000);
+</script>
+
+</body>
+</html>
+
+
+a.html
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Panel de Maestros</title>
+
+<script>
+const sesionGuardada = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
+if (!sesionGuardada || sesionGuardada.rol !== "maestro") {
+    window.location.replace("index.html");
+}
+</script>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 55%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 30px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 24px rgba(31, 78, 35, 0.12);
+}
+
+.banner h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+.banner p {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.grid-layout {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 24px;
+}
+
+.panels-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.card-box {
+    background: #ffffff;
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 26px;
+    padding: 22px;
+    box-shadow: 0 8px 20px rgba(31, 78, 35, 0.1);
+}
+
+.card-box h2 {
+    font-size: 1.35rem;
+    margin-bottom: 16px;
+    color: var(--verde-profundo);
+}
+
+.horario-aviso {
+    display: none;
+    background: #ffe6ec;
+    border: 2px solid #e06c82;
+    color: #8b152b;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+}
+
+.field {
+    margin-bottom: 14px;
+}
+
+.field label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+}
+
+.field select,
+.field input,
+.field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.95rem;
+    color: var(--verde-profundo);
+    background: #fbfdfb;
+}
+
+.field textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.random-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.random-btn {
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--verde-esmeralda);
+    background: #eef9ec;
+    color: var(--verde-profundo);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.random-hint {
+    margin-top: 5px;
+    font-size: 0.82rem;
+    color: #456b48;
+    font-weight: 600;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(46, 125, 50, 0.28);
+}
+
+.submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.tareas-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tarea-item {
+    background: linear-gradient(180deg, #ffffff 0%, #f4fbf2 100%);
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.tarea-meta strong {
+    font-size: 1.05rem;
+}
+
+.tarea-desc {
+    margin-top: 4px;
+    color: #2f5432;
+    font-size: 0.95rem;
+}
+
+.evidencia-thumb {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid var(--verde-esmeralda);
+    cursor: pointer;
+}
+
+.badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.badge-incompleta {
+    background: #fff3cd;
+    color: #7a5600;
+    border: 1.5px solid #e0b84c;
+}
+
+.badge-completa {
+    background: #d8f5d0;
+    color: #1b5e20;
+    border: 1.5px solid #5cb85c;
+}
+
+.badge-no-realizada {
+    background: #ffd6de;
+    color: #8b152b;
+    border: 1.5px solid #e06c82;
+}
+
+.incidencia-btn {
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #e06c82;
+    background: #ffe6ec;
+    color: #8b152b;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.delete-btn {
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: none;
+    background: #f3e5e8;
+    color: #8b152b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 18px;
+    border: 2px solid rgba(46, 125, 50, 0.25);
+}
+
+.registro-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+    background: #ffffff;
+}
+
+.registro-table th,
+.registro-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #dfeedc;
+    font-size: 0.92rem;
+    vertical-align: middle;
+}
+
+.registro-table th {
+    background: #eaf7e6;
+    color: var(--verde-profundo);
+    font-weight: 800;
+}
+
+.registro-table tr:last-child td {
+    border-bottom: none;
+}
+
+.registro-table tr:hover td {
+    background: #f7fcf5;
+}
+
+.img-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    padding: 20px;
+}
+
+.img-modal img {
+    max-width: 90vw;
+    max-height: 85vh;
+    border-radius: 18px;
+    border: 3px solid #ffffff;
+}
+
+@media (max-width: 900px) {
+    .grid-layout {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <a class="nav-pill" href="index.html">← Inicio</a>
+        <button id="btnLogout" class="nav-pill" type="button">Cerrar sesión</button>
+    </div>
+
+    <header class="banner">
+        <h1>BotaniCare · Panel Docente 🌿</h1>
+        <p id="subtituloTurno">Turno activo · Asigna tareas por lote dentro del horario escolar</p>
+    </header>
+
+    <div class="grid-layout">
+        <section class="card-box">
+            <h2>Asignar nueva tarea</h2>
+            <div id="horarioAviso" class="horario-aviso">Por el momento no se pueden asignar tareas</div>
+            <form id="formTarea">
+                <div class="field">
+                    <label for="selectLote">Lote</label>
+                    <select id="selectLote" required></select>
+                </div>
+
+                <div class="field">
+                    <label for="inputAlumno">Alumno asignado</label>
+                    <div class="random-row">
+                        <input id="inputAlumno" type="text" placeholder="Nombre del alumno" required>
+                        <button id="btnAzar" class="random-btn" type="button">🎲 Al azar</button>
+                    </div>
+                    <div id="infoCandidatos" class="random-hint"></div>
+                </div>
+
+                <div class="field">
+                    <label for="inputDescripcion">Tarea asignada</label>
+                    <textarea id="inputDescripcion" placeholder="Ej. Regar plantas y revisar hojas" required></textarea>
+                </div>
+
+                <button id="btnAsignar" class="submit-btn" type="submit">Asignar tarea (6:00 h)</button>
+            </form>
+        </section>
+
+        <!-- PANEL 1: TAREAS ACTIVAS -->
+        <section class="card-box">
+            <h2>Tareas activas</h2>
+            <div id="listaActivas" class="tareas-list"></div>
+        </section>
+    </div>
+
+    <div class="panels-stack">
+        <!-- PANEL 2: TAREAS COMPLETADAS -->
+        <section class="card-box">
+            <h2>Tareas completadas</h2>
+            <div id="panelCompletadas"></div>
+        </section>
+
+        <!-- PANEL 3: INCIDENCIAS -->
+        <section class="card-box">
+            <h2>Incidencias</h2>
+            <div id="panelIncidencias"></div>
+        </section>
+    </div>
+</div>
+
+<div id="imgModal" class="img-modal" onclick="this.style.display='none'">
+    <img id="imgModalSrc" src="" alt="Evidencia del alumno">
+</div>
+
+<script>
+const STORAGE_KEY = "botanicare_tareas_v1";
+const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
+const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
+const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
+
+const sesion = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
+const turnoActual = sesion?.turno || (sesion?.correo === "mv@gmail.com" ? "vespertino" : "matutino");
+
+document.getElementById("subtituloTurno").textContent = turnoActual === "matutino"
+    ? "Turno Matutino (mm@gmail.com) · Horario escolar: 7:00 a.m. - 2:00 p.m."
+    : "Turno Vespertino (mv@gmail.com) · Horario escolar: 1:10 p.m. - 8:00 p.m.";
+
+document.getElementById("btnLogout").addEventListener("click", () => {
+    localStorage.removeItem("botanicare_sesion_v1");
+    window.location.href = "index.html";
+});
+
+function estaEnHorarioEscolar() {
+    const ahora = new Date();
+    const minutosTotales = ahora.getHours() * 60 + ahora.getMinutes();
+
+    if (turnoActual === "matutino") {
+        return minutosTotales >= 7 * 60 && minutosTotales <= 14 * 60;
+    } else {
+        return minutosTotales >= 13 * 60 + 10 && minutosTotales <= 20 * 60;
+    }
+}
+
+function refrescarEstadoHorario() {
+    const dentroHorario = estaEnHorarioEscolar();
+    const aviso = document.getElementById("horarioAviso");
+    const btnAsignar = document.getElementById("btnAsignar");
+
+    if (dentroHorario) {
+        aviso.style.display = "none";
+        btnAsignar.disabled = false;
+    } else {
+        aviso.textContent = "Por el momento no se pueden asignar tareas";
+        aviso.style.display = "block";
+        btnAsignar.disabled = true;
+    }
+}
+
+const infoLotes = {
+    "00": { zona: "Rosas", grupos: ["1A"] },
+    "01": { zona: "Jardín Etnobotánico", grupos: ["3J", "1M"] },
+    "02": { zona: "Cítricos", grupos: ["3D"] },
+    "03": { zona: "Jardín Conservador", grupos: ["1J"] },
+    "04": { zona: "Varias Especies", grupos: ["5H"] },
+    "05": { zona: "Caladios y Lirios", grupos: ["5J"] },
+    "06": { zona: "Hierbas e Infusiones", grupos: ["5G"] },
+    "07": { zona: "Enredaderas", grupos: ["5D"] },
+    "08": { zona: "Jardín Tropical", grupos: ["3C", "5C"] },
+    "09": { zona: "Bugambilias", grupos: ["3F", "5K"] },
+    "10": { zona: "Orquídeas", grupos: ["5E"] },
+    "11": { zona: "Frutas y Verduras", grupos: ["1B", "5B"] },
+    "12": { zona: "Hortalizas", grupos: ["3H"] },
+    "13": { zona: "Cactáceas y Suculentas", grupos: ["1H"] },
+    "14": { zona: "Plantas Aromáticas", grupos: ["5F", "3K"] },
+    "15": { zona: "Sin Asignar", grupos: [] },
+    "16": { zona: "Sin Asignar", grupos: [] },
+    "17": { zona: "Sin Asignar", grupos: [] },
+    "18": { zona: "Medicinales y Combustibles", grupos: ["3I", "3B"] },
+    "19": { zona: "Composta", grupos: ["TODOS"] },
+    "20": { zona: "Rosas del Desierto", grupos: ["1G"] },
+    "21": { zona: "Polinizadores", grupos: ["3A", "5I"] },
+    "22": { zona: "Hortalizas", grupos: ["1I"] },
+    "23": { zona: "Espacio Lúdico", grupos: ["1K"] },
+    "24": { zona: "Sin Asignar", grupos: [] },
+    "25": { zona: "Cuatro Estaciones", grupos: ["1D", "5A"] }
+};
+
+const selectLote = document.getElementById("selectLote");
+const inputAlumno = document.getElementById("inputAlumno");
+const infoCandidatos = document.getElementById("infoCandidatos");
+
+Object.keys(infoLotes)
+    .sort((a, b) => Number(a) - Number(b))
+    .forEach(num => {
+        const opt = document.createElement("option");
+        opt.value = num;
+        opt.textContent = `Lote ${num} — (${infoLotes[num].zona})`;
+        selectLote.appendChild(opt);
+    });
+
+let alumnosCache = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
+let candidatoSeleccionado = null;
+
+function cargarAlumnosDeBD() {
+    alumnosCache = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
+    actualizarInfoCandidatos();
+}
+
+function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "") {
+    const gruposLote = (infoLotes[numLote]?.grupos || []).map(g => g.toUpperCase());
+    let pool = gruposLote.includes("TODOS")
+        ? alumnosCache
+        : alumnosCache.filter(a => gruposLote.includes((a.grupo || "").toUpperCase()));
+
+    if (excluirControl || excluirNombre) {
+        const sinRepetir = pool.filter(a =>
+            (excluirControl ? a.numero_control !== excluirControl : true) &&
+            (excluirNombre ? (a.nombre || "").toLowerCase() !== excluirNombre.toLowerCase() : true)
+        );
+        if (sinRepetir.length > 0) return sinRepetir;
+    }
+    return pool;
+}
+
+function actualizarInfoCandidatos() {
+    const num = selectLote.value;
+    const grupos = infoLotes[num]?.grupos || [];
+    const candidatos = obtenerCandidatosLote(num);
+    const textoGrupos = grupos.length ? grupos.join(", ") : "Sin grupo asignado";
+    infoCandidatos.textContent = `Grupos del lote: ${textoGrupos} · Alumnos registrados en "alu": ${candidatos.length}`;
+}
+
+document.getElementById("btnAzar").addEventListener("click", () => {
+    const candidatos = obtenerCandidatosLote(selectLote.value);
+    if (candidatos.length === 0) {
+        alert("No hay alumnos registrados en 'alu' para el grupo de este lote.");
+        return;
+    }
+    const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
+    candidatoSeleccionado = elegido;
+    inputAlumno.value = `${elegido.nombre} (${elegido.grupo} · ${elegido.numero_control})`;
+});
+
+selectLote.addEventListener("change", () => {
+    candidatoSeleccionado = null;
+    actualizarInfoCandidatos();
+});
+
+function obtenerTareas() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarTareas(tareas) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tareas));
+}
+
+function escaparHtml(texto) {
+    return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function obtenerDatosAlumnoCompletos(tarea) {
+    const bd = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
+    const nombrePlano = (tarea.alumnoNombre || tarea.alumno || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+
+    const encontrado = bd.find(a =>
+        (tarea.numero_control && String(a.numero_control) === String(tarea.numero_control)) ||
+        (nombrePlano && (a.nombre || "").trim().toLowerCase() === nombrePlano.toLowerCase())
+    ) || {};
+
+    const grupo = tarea.grupo || encontrado.grupo || "—";
+    let semestre = tarea.semestre || encontrado.semestre || "";
+    if (!semestre && grupo !== "—") {
+        const primerChar = grupo.trim().charAt(0);
+        if (["1", "3", "5"].includes(primerChar)) {
+            semestre = `${primerChar}°`;
+        }
+    }
+
+    return {
+        nombre: encontrado.nombre || nombrePlano || "—",
+        semestre: semestre || "—",
+        grupo,
+        especialidad: tarea.especialidad || encontrado.especialidad || "—",
+        numero_control: tarea.numero_control || encontrado.numero_control || "—"
+    };
+}
+
+function valorSemestreNumerico(semestreStr) {
+    if (!semestreStr || semestreStr === "—") return Number.MAX_SAFE_INTEGER;
+    const match = String(semestreStr).match(/\d+/);
+    return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
+}
+
+function ordenarPorSemestreAsc(tareaA, tareaB) {
+    const datosA = obtenerDatosAlumnoCompletos(tareaA);
+    const datosB = obtenerDatosAlumnoCompletos(tareaB);
+
+    const semA = valorSemestreNumerico(datosA.semestre);
+    const semB = valorSemestreNumerico(datosB.semestre);
+
+    if (semA !== semB) {
+        return semA - semB;
+    }
+    return String(datosA.nombre).localeCompare(String(datosB.nombre), "es", { sensitivity: "base" });
+}
+
+function sumarIncidenciaAlumno(tarea) {
+    const mapa = JSON.parse(localStorage.getItem(INCIDENCIAS_KEY) || "{}");
+    const clave =
+        tarea.numero_control ||
+        (tarea.alumnoNombre || tarea.alumno || "").trim();
+
+    if (clave) {
+        mapa[clave] = (mapa[clave] || 0) + 1;
+    }
+
+    localStorage.setItem(INCIDENCIAS_KEY, JSON.stringify(mapa));
+}
+
+function rechazarPorIncidencia(idTarea) {
+    cargarAlumnosDeBD();
+    const tareas = obtenerTareas();
+    const objetivo = tareas.find(t => t.id === idTarea);
+    if (!objetivo || objetivo.incidenciaMarcada) return;
+
+    sumarIncidenciaAlumno(objetivo);
+
+    const candidatos = obtenerCandidatosLote(
+        objetivo.lote,
+        objetivo.numero_control,
+        objetivo.alumnoNombre || objetivo.alumno
+    );
+
+    let nuevoAlumnoTexto = objetivo.alumno;
+    let nuevoAlumnoNombre = objetivo.alumnoNombre || objetivo.alumno;
+    let nuevoControl = objetivo.numero_control || "";
+    let nuevoGrupo = objetivo.grupo || "";
+    let nuevoSemestre = objetivo.semestre || "";
+    let nuevaEspecialidad = objetivo.especialidad || "";
+
+    if (candidatos.length > 0) {
+        const sorteado = candidatos[Math.floor(Math.random() * candidatos.length)];
+        nuevoAlumnoNombre = sorteado.nombre;
+        nuevoControl = sorteado.numero_control;
+        nuevoGrupo = sorteado.grupo || "";
+        nuevoSemestre = sorteado.semestre || "";
+        nuevaEspecialidad = sorteado.especialidad || "";
+        nuevoAlumnoTexto = `${sorteado.nombre} (${sorteado.grupo} · ${sorteado.numero_control})`;
+    } else {
+        const manual = prompt("Ingresa el nombre del otro alumno que tomará esta tarea:");
+        if (manual && manual.trim()) {
+            nuevoAlumnoNombre = manual.trim();
+            nuevoAlumnoTexto = manual.trim();
+            nuevoControl = "";
+            nuevoGrupo = "";
+            nuevoSemestre = "";
+            nuevaEspecialidad = "";
+        }
+    }
+
+    const ahora = Date.now();
+    const actualizadas = tareas.map(t => {
+        if (t.id === idTarea) {
+            return {
+                ...t,
+                completada: false,
+                incidenciaMarcada: true,
+                fechaIncidencia: ahora
+            };
+        }
+        return t;
+    });
+
+    actualizadas.unshift({
+        id: String(ahora) + "_" + Math.random().toString(36).slice(2, 6),
+        lote: objetivo.lote,
+        alumno: nuevoAlumnoTexto,
+        alumnoNombre: nuevoAlumnoNombre,
+        numero_control: nuevoControl,
+        grupo: nuevoGrupo,
+        semestre: nuevoSemestre,
+        especialidad: nuevaEspecialidad,
+        descripcion: objetivo.descripcion,
+        fechaLimite: ahora + SEIS_HORAS_MS,
+        completada: false,
+        incidenciaMarcada: false,
+        evidenciaFoto: null
+    });
+
+    guardarTareas(actualizadas);
+    renderDocente();
+}
+
+function formatearTiempo(ms) {
+    const totalSeg = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(totalSeg / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSeg % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSeg % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+}
+
+function evaluarEstadoActiva(tarea, ahora) {
+    if (ahora >= tarea.fechaLimite) return "No realizada";
+    return "Incompleta";
+}
+
+function verEvidenciaGrande(src) {
+    document.getElementById("imgModalSrc").src = src;
+    document.getElementById("imgModal").style.display = "flex";
+}
+
+function renderPanelActivas(tareas, ahora) {
+    const contenedor = document.getElementById("listaActivas");
+    const activas = tareas.filter(t => !t.completada && !t.incidenciaMarcada);
+
+    if (activas.length === 0) {
+        contenedor.innerHTML = `<p style="color:#456b48; font-weight:600;">No hay tareas activas en este momento 🌱</p>`;
+        return;
+    }
+
+    contenedor.innerHTML = "";
+    activas.forEach(t => {
+        const estado = evaluarEstadoActiva(t, ahora);
+        const restante = Math.max(0, t.fechaLimite - ahora);
+
+        const badgeClass = estado === "No realizada" ? "badge-no-realizada" : "badge-incompleta";
+        const detalleTiempo = estado === "No realizada"
+            ? "Tiempo agotado (00:00:00)"
+            : `Restante: ${formatearTiempo(restante)}`;
+
+        const evidenciaHtml = t.evidenciaFoto
+            ? `<img class="evidencia-thumb" src="${t.evidenciaFoto}" title="Ver evidencia" onclick="verEvidenciaGrande('${t.evidenciaFoto}')">`
+            : `<span style="font-size:0.8rem; color:#6b7d6c;">Sin foto</span>`;
+
+        const puedeMarcarIncidencia = Boolean(t.evidenciaFoto) || ahora >= t.fechaLimite;
+
+        const item = document.createElement("div");
+        item.className = "tarea-item";
+        item.innerHTML = `
+            <div class="tarea-meta">
+                <strong>Lote ${escaparHtml(t.lote)} (${escaparHtml(infoLotes[t.lote]?.zona || "")}) · Alumno: ${escaparHtml(t.alumno)}</strong>
+                <div class="tarea-desc">Tarea: ${escaparHtml(t.descripcion)}</div>
+                <small style="color:#456b48; font-weight:600;">${detalleTiempo}</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${evidenciaHtml}
+                <span class="badge ${badgeClass}">${estado}</span>
+                ${puedeMarcarIncidencia ? `<button class="incidencia-btn" type="button" onclick="rechazarPorIncidencia('${t.id}')">No contar · Incidencia</button>` : ""}
+                <button class="delete-btn" type="button" onclick="eliminarTarea('${t.id}')">Eliminar</button>
+            </div>
+        `;
+        contenedor.appendChild(item);
+    });
+}
+
+function renderTablaAlumnos(contenedorId, listaTareas, tipoPanel) {
+    const contenedor = document.getElementById(contenedorId);
+
+    if (listaTareas.length === 0) {
+        const mensajeVacio = tipoPanel === "completadas"
+            ? "Aún no hay tareas completadas correctamente 🌱"
+            : "No hay incidencias registradas 🌱";
+        contenedor.innerHTML = `<p style="color:#456b48; font-weight:600;">${mensajeVacio}</p>`;
+        return;
+    }
+
+    const filas = listaTareas.map(t => {
+        const datosAlumno = obtenerDatosAlumnoCompletos(t);
+        const zona = infoLotes[t.lote]?.zona || "";
+        const loteTexto = `Lote ${t.lote}${zona ? ` (${zona})` : ""}`;
+        const evidenciaHtml = t.evidenciaFoto
+            ? `<img class="evidencia-thumb" src="${t.evidenciaFoto}" title="Ver evidencia" onclick="verEvidenciaGrande('${t.evidenciaFoto}')">`
+            : `<span style="font-size:0.8rem; color:#6b7d6c;">Sin foto</span>`;
+
+        return `
+            <tr>
+                <td><strong>${escaparHtml(datosAlumno.nombre)}</strong></td>
+                <td>${escaparHtml(datosAlumno.semestre)}</td>
+                <td>${escaparHtml(datosAlumno.grupo)}</td>
+                <td>${escaparHtml(datosAlumno.especialidad)}</td>
+                <td>${escaparHtml(datosAlumno.numero_control)}</td>
+                <td>${escaparHtml(loteTexto)}</td>
+                <td>${escaparHtml(t.descripcion)}</td>
+                <td>${evidenciaHtml}</td>
+                <td>
+                    <button class="delete-btn" type="button" onclick="eliminarTarea('${t.id}')">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    contenedor.innerHTML = `
+        <div class="table-wrap">
+            <table class="registro-table">
+                <thead>
+                    <tr>
+                        <th>Alumno</th>
+                        <th>Semestre</th>
+                        <th>Grupo</th>
+                        <th>Especialidad</th>
+                        <th>Número de control</th>
+                        <th>Lote</th>
+                        <th>Tarea</th>
+                        <th>Evidencia</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>${filas}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+function renderDocente() {
+    const tareas = obtenerTareas();
+    const ahora = Date.now();
+
+    const completadas = tareas.filter(t => Boolean(t.completada) && !t.incidenciaMarcada);
+    const incidencias = tareas
+        .filter(t => Boolean(t.incidenciaMarcada))
+        .sort(ordenarPorSemestreAsc);
+
+    renderPanelActivas(tareas, ahora);
+    renderTablaAlumnos("panelCompletadas", completadas, "completadas");
+    renderTablaAlumnos("panelIncidencias", incidencias, "incidencias");
+}
+
+function eliminarTarea(id) {
+    const filtradas = obtenerTareas().filter(t => t.id !== id);
+    guardarTareas(filtradas);
+    renderDocente();
+}
+
+document.getElementById("formTarea").addEventListener("submit", (e) => {
+    e.preventDefault();
+    refrescarEstadoHorario();
+    if (!estaEnHorarioEscolar()) {
+        alert("Por el momento no se pueden asignar tareas");
+        return;
+    }
+
+    const lote = selectLote.value;
+    const alumnoTexto = inputAlumno.value.trim();
+    const descripcion = document.getElementById("inputDescripcion").value.trim();
+    if (!alumnoTexto || !descripcion) return;
+
+    const ahora = Date.now();
+    const tareas = obtenerTareas();
+    tareas.unshift({
+        id: String(ahora) + "_" + Math.random().toString(36).slice(2, 6),
+        lote,
+        alumno: alumnoTexto,
+        alumnoNombre: candidatoSeleccionado ? candidatoSeleccionado.nombre : alumnoTexto,
+        numero_control: candidatoSeleccionado ? candidatoSeleccionado.numero_control : "",
+        grupo: candidatoSeleccionado ? (candidatoSeleccionado.grupo || "") : "",
+        semestre: candidatoSeleccionado ? (candidatoSeleccionado.semestre || "") : "",
+        especialidad: candidatoSeleccionado ? (candidatoSeleccionado.especialidad || "") : "",
+        descripcion,
+        fechaLimite: ahora + SEIS_HORAS_MS,
+        completada: false,
+        incidenciaMarcada: false,
+        evidenciaFoto: null
+    });
+
+    guardarTareas(tareas);
+    candidatoSeleccionado = null;
+    e.target.reset();
+    actualizarInfoCandidatos();
+    renderDocente();
+});
+
+cargarAlumnosDeBD();
+refrescarEstadoHorario();
+renderDocente();
+setInterval(() => {
+    refrescarEstadoHorario();
+    renderDocente();
+}, 1000);
+</script>
+</body>
+</html>
+
+di.html
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Administración de Lotes (Dirección)</title>
+
+<script>
+const sesionGuardada = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
+if (!sesionGuardada || sesionGuardada.rol !== "direccion") {
+    window.location.replace("index.html");
+}
+</script>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nav-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.nav-pill.danger {
+    background: #ffe6ec;
+    border-color: #e06c82;
+    color: #8b152b;
+}
+
+.banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 55%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 30px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 24px rgba(31, 78, 35, 0.12);
+}
+
+.banner h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+}
+
+.banner p {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.toolbar {
+    background: #ffffff;
+    border: 2px solid rgba(46, 125, 50, 0.3);
+    border-radius: 22px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 16px rgba(31, 78, 35, 0.08);
+}
+
+.search-input {
+    flex: 1;
+    min-width: 240px;
+    max-width: 420px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.95rem;
+    color: var(--verde-profundo);
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: var(--verde-esmeralda);
+}
+
+.status-msg {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1b5e20;
+    min-height: 20px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+}
+
+.lote-admin-card {
+    background: #ffffff;
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(31, 78, 35, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lote-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #e2f1df;
+    padding-bottom: 10px;
+}
+
+.lote-badge {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+.field label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 5px;
+}
+
+.field input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 2px solid #c6dfc2;
+    font-size: 0.92rem;
+    color: var(--verde-profundo);
+    background: #fbfdfb;
+}
+
+.encargados-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.encargado-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #f2fbf0;
+    border: 1.5px solid #b8deb2;
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.remove-enc-btn {
+    border: none;
+    background: #ffd6de;
+    color: #8b152b;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.add-enc-row {
+    display: flex;
+    gap: 8px;
+}
+
+.add-enc-btn {
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--verde-esmeralda);
+    background: #eef9ec;
+    color: var(--verde-profundo);
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 0.88rem;
+}
+
+.save-lote-btn {
+    margin-top: 4px;
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(46, 125, 50, 0.24);
+}
+
+.save-lote-btn:hover {
+    filter: brightness(1.05);
+}
+
+.empty-enc {
+    font-size: 0.85rem;
+    color: #6b7d6c;
+    font-style: italic;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <div class="nav-group">
+            <a class="nav-pill" href="index.html">← Inicio</a>
+            <a class="nav-pill" href="lotes.html">Ver lotes.html</a>
+        </div>
+        <div class="nav-group">
+            <button id="btnRestaurar" class="nav-pill danger" type="button">Restaurar lotes originales</button>
+            <button id="btnLogout" class="nav-pill" type="button">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <header class="banner">
+        <h1>BotaniCare · Dirección 🌿</h1>
+        <p>Administración de lotes · Modifica nombres/zonas, grupos y encargados en lotes.html</p>
+    </header>
+
+    <div class="toolbar">
+        <input id="buscadorAdmin" class="search-input" type="text" placeholder="Filtrar por número, zona, grupo o encargado...">
+        <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <main id="adminGrid" class="admin-grid"></main>
+</div>
+
+<script>
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+const SESION_KEY = "botanicare_sesion_v1";
+
+const LOTES_INICIALES = [
+    { numero: "00", zona: "Rosas", grupo: "1A", responsables: ["Xochilt Judith Alor Cadena", "Silvia del Carmen Monjaraz Nizimura"] },
+    { numero: "01", zona: "Jardín Etnobotánico", grupo: "3J, 1M", responsables: ["Nancy Rocío Castillo López", "Shaira Guadalupe Rodríguez Rojas"] },
+    { numero: "02", zona: "Cítricos", grupo: "3D", responsables: ["Teresa de Jesús Hernández Munguía"] },
+    { numero: "03", zona: "Jardín Conservador", grupo: "1J", responsables: ["Martha Elena Cervantes Oseguera"] },
+    { numero: "04", zona: "Varias Especies", grupo: "5H", responsables: ["Eduardo Felipe Sánchez"] },
+    { numero: "05", zona: "Caladios y Lirios", grupo: "5J", responsables: ["Aldo Javier Rodríguez Juárez", "Lizbeth Jiménez García"] },
+    { numero: "06", zona: "Hierbas e Infusiones", grupo: "5G", responsables: ["Melina Yamileth Vicente Hernández", "Daniela Robles Hernández"] },
+    { numero: "07", zona: "Enredaderas", grupo: "5D", responsables: ["Yaner Aray de León Magariño", "Ana Isabel Hernández Jacobo"] },
+    { numero: "08", zona: "Jardín Tropical", grupo: "3C, 5C", responsables: ["Abraham Candelaria Cruz", "Jorge Juan Chiñas Márquez"] },
+    { numero: "09", zona: "Bugambilias", grupo: "3F, 5K", responsables: ["Angélica Rosaldo Martínez", "Katya Itzel Marín Aguilar"] },
+    { numero: "10", zona: "Orquídeas", grupo: "5E", responsables: ["Ana Martha Mares Cabra"] },
+    { numero: "11", zona: "Frutas y Verduras", grupo: "1B, 5B", responsables: ["José Manuel Aguirre Rodríguez", "Benjamín Aguirre Rodríguez"] },
+    { numero: "12", zona: "Hortalizas", grupo: "3H", responsables: ["María Eugenia Romay Castillo"] },
+    { numero: "13", zona: "Cactáceas y Suculentas", grupo: "1H", responsables: ["Michelle Guadalupe Portilla Guerrero"] },
+    { numero: "14", zona: "Plantas Aromáticas", grupo: "5F, 3K", responsables: ["Paula Luciana Hernández Juárez", "Andrea Hernández Martínez"] },
+    { numero: "15", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "16", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "17", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "18", zona: "Medicinales y Combustibles", grupo: "3I, 3B", responsables: ["María del Carmen Cortés Alvarado", "Martha Paxtián Díaz"] },
+    { numero: "19", zona: "Composta", grupo: "Todos", responsables: ["Todos"] },
+    { numero: "20", zona: "Rosas del Desierto", grupo: "1G", responsables: ["Esmeralda López Valdivieso"] },
+    { numero: "21", zona: "Polinizadores", grupo: "3A, 5I", responsables: ["Elvia Lizeth Hipólito Hernández", "Andrea García Rojas"] },
+    { numero: "22", zona: "Hortalizas", grupo: "1I", responsables: ["Ángeles Alavez Orozco"] },
+    { numero: "23", zona: "Espacio Lúdico", grupo: "1K", responsables: ["Crescencio Alejandro Bringas Rojas"] },
+    { numero: "24", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
+];
+
+function clonarIniciales() {
+    return JSON.parse(JSON.stringify(LOTES_INICIALES));
+}
+
+function normalizarLote(item) {
+    let responsables = [];
+    if (Array.isArray(item.responsables)) {
+        responsables = item.responsables.map(r => String(r).trim()).filter(Boolean);
+    } else if (typeof item.responsable === "string") {
+        const limpio = item.responsable
+            .replace(/^Docentes Responsables:\s*/i, "")
+            .trim();
+        if (limpio && limpio.toLowerCase() !== "sin asignar") {
+            responsables = limpio.split(",").map(r => r.trim()).filter(Boolean);
+        }
+    }
+    return {
+        numero: String(item.numero),
+        zona: String(item.zona || "Sin Asignar"),
+        grupo: String(item.grupo || "Sin Asignar"),
+        responsables
+    };
+}
+
+function obtenerLotes() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados) && guardados.length > 0) {
+            return guardados.map(normalizarLote);
+        }
+    } catch {}
+    const inicial = clonarIniciales();
+    localStorage.setItem(LOTES_STORAGE_KEY, JSON.stringify(inicial));
+    return inicial;
+}
+
+function guardarLotes(lotes) {
+    localStorage.setItem(LOTES_STORAGE_KEY, JSON.stringify(lotes));
+}
+
+function mostrarAviso(texto) {
+    const el = document.getElementById("statusMsg");
+    el.textContent = texto;
+    clearTimeout(mostrarAviso._timer);
+    mostrarAviso._timer = setTimeout(() => {
+        el.textContent = "";
+    }, 3000);
+}
+
+function escaparAttr(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+document.getElementById("btnLogout").addEventListener("click", () => {
+    localStorage.removeItem(SESION_KEY);
+    window.location.href = "index.html";
+});
+
+document.getElementById("btnRestaurar").addEventListener("click", () => {
+    if (!confirm("¿Restaurar todos los lotes a su nombre, grupo y encargados originales?")) return;
+    const base = clonarIniciales();
+    guardarLotes(base);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso("Lotes restaurados a su configuración original.");
+});
+
+function agregarEncargado(numeroLote) {
+    const input = document.getElementById(`nuevoEnc_${numeroLote}`);
+    const nombre = (input?.value || "").trim();
+    if (!nombre) return;
+
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.responsables.push(nombre);
+    guardarLotes(lotes);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Encargado agregado al Lote ${numeroLote}.`);
+}
+
+function eliminarEncargado(numeroLote, indice) {
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.responsables.splice(indice, 1);
+    guardarLotes(lotes);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Encargado eliminado del Lote ${numeroLote}.`);
+}
+
+function guardarCambiosLote(numeroLote) {
+    const zonaInput = document.getElementById(`zona_${numeroLote}`);
+    const grupoInput = document.getElementById(`grupo_${numeroLote}`);
+
+    const lotes = obtenerLotes();
+    const lote = lotes.find(l => l.numero === numeroLote);
+    if (!lote) return;
+
+    lote.zona = (zonaInput?.value || "").trim() || "Sin Asignar";
+    lote.grupo = (grupoInput?.value || "").trim() || "Sin Asignar";
+
+    guardarLotes(lotes);
+    renderAdmin(document.getElementById("buscadorAdmin").value);
+    mostrarAviso(`Cambios guardados en Lote ${numeroLote} (${lote.zona}).`);
+}
+
+function renderAdmin(filtro = "") {
+    const grid = document.getElementById("adminGrid");
+    const texto = filtro.trim().toLowerCase();
+    const lotes = obtenerLotes();
+
+    const filtrados = lotes.filter(l =>
+        l.numero.toLowerCase().includes(texto) ||
+        l.zona.toLowerCase().includes(texto) ||
+        l.grupo.toLowerCase().includes(texto) ||
+        l.responsables.some(r => r.toLowerCase().includes(texto))
+    );
+
+    grid.innerHTML = "";
+    if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; font-weight:700;">No hay lotes que coincidan con la búsqueda.</p>`;
+        return;
+    }
+
+    filtrados.forEach(lote => {
+        const chipsHtml = lote.responsables.length > 0
+            ? lote.responsables.map((enc, idx) => `
+                <div class="encargado-chip">
+                    <span>${escaparAttr(enc)}</span>
+                    <button
+                        type="button"
+                        class="remove-enc-btn"
+                        title="Eliminar encargado"
+                        onclick="eliminarEncargado('${lote.numero}', ${idx})"
+                    >×</button>
+                </div>
+            `).join("")
+            : `<div class="empty-enc">Sin encargados asignados</div>`;
+
+        const card = document.createElement("article");
+        card.className = "lote-admin-card";
+        card.innerHTML = `
+            <div class="lote-card-header">
+                <span class="lote-badge">Lote ${escaparAttr(lote.numero)}</span>
+                <small style="font-weight:700; color:#355e38;">${escaparAttr(lote.zona)}</small>
+            </div>
+
+            <div class="field">
+                <label for="zona_${lote.numero}">Nombre / Zona del lote</label>
+                <input id="zona_${lote.numero}" type="text" value="${escaparAttr(lote.zona)}">
+            </div>
+
+            <div class="field">
+                <label for="grupo_${lote.numero}">Grupos asignados</label>
+                <input id="grupo_${lote.numero}" type="text" value="${escaparAttr(lote.grupo)}" placeholder="Ej. 1A, 3J o Sin Asignar">
+            </div>
+
+            <div class="field">
+                <label>Encargados / Docentes</label>
+                <div class="encargados-list">${chipsHtml}</div>
+                <div class="add-enc-row">
+                    <input id="nuevoEnc_${lote.numero}" type="text" placeholder="Nombre de nuevo encargado">
+                    <button type="button" class="add-enc-btn" onclick="agregarEncargado('${lote.numero}')">+ Agregar</button>
+                </div>
+            </div>
+
+            <button type="button" class="save-lote-btn" onclick="guardarCambiosLote('${lote.numero}')">
+                Guardar cambios del Lote ${escaparAttr(lote.numero)}
+            </button>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+document.getElementById("buscadorAdmin").addEventListener("input", (e) => {
+    renderAdmin(e.target.value);
+});
+
+renderAdmin();
+</script>
+</body>
+</html>
+
+lotes.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Lotes</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.page-wrapper {
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.back-btn {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.18);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.back-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+.search-box {
+    flex: 1;
+    max-width: 340px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.3);
+    background: #ffffff;
+    color: var(--verde-profundo);
+    font-size: 0.95rem;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(31, 78, 35, 0.08);
+}
+
+.search-box:focus {
+    border-color: var(--verde-esmeralda);
+}
+
+.kawaii-banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 50%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 32px;
+    padding: 24px 28px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(31, 78, 35, 0.14);
+    margin-bottom: 32px;
+}
+
+.kawaii-ribbon {
+    display: inline-block;
+    background: #ffd1e3;
+    color: #5e233b;
+    border: 2px solid var(--borde-kawaii);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.kawaii-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+    letter-spacing: -0.5px;
+}
+
+.kawaii-sub {
+    margin-top: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.kawaii-hearts {
+    margin-top: 8px;
+    font-size: 1.2rem;
+    letter-spacing: 6px;
+}
+
+.lotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 24px;
+}
+
+.lote-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f1faee 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 18px 16px 20px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 8px 18px rgba(31, 78, 35, 0.14);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.lote-card::before {
+    content: "✿";
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 1rem;
+    color: var(--borde-kawaii);
+}
+
+.lote-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 24px rgba(31, 78, 35, 0.22);
+    border-color: var(--borde-kawaii);
+}
+
+.lote-numero {
+    display: inline-block;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.lote-zona {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+    margin-bottom: 6px;
+}
+
+.lote-grupo {
+    font-size: 0.88rem;
+    color: #456b48;
+    font-weight: 600;
+}
+
+.lote-pendientes-pill {
+    margin-top: 10px;
+    display: inline-block;
+    background: #fff0f6;
+    color: #6b2441;
+    border: 1.5px solid var(--borde-kawaii);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 36, 17, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 16px;
+}
+
+.modal-card {
+    background: linear-gradient(165deg, #ffffff 0%, var(--rosa-kawaii) 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 28px;
+    padding: 26px;
+    max-width: 410px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.28);
+}
+
+.modal-card h2 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+}
+
+.modal-zona-destacada {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2e7d32;
+    margin-bottom: 14px;
+}
+
+.modal-info {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-bottom: 18px;
+}
+
+.pendientes-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(46, 125, 50, 0.3);
+    font-weight: 800;
+    color: #6b2441;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.close-modal-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 999px;
+    background: #e6ebe5;
+    color: #2c3e2b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ver-tareas-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+}
+
+@media (max-width: 600px) {
+    .kawaii-title {
+        font-size: 1.9rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+    <div class="top-actions">
+        <button class="back-btn" type="button" onclick="window.location.href='index.html'">
+            ← Pantalla Principal
+        </button>
+        <input id="buscadorLotes" class="search-box" type="text" placeholder="Buscar lote o zona (ej. Hortalizas, 03)...">
+    </div>
+
+    <header class="kawaii-banner">
+        <div class="kawaii-ribbon">🌸 Catálogo de Lotes 🌸</div>
+        <h1 class="kawaii-title">🌿  BotaniCare 🌿</h1>
+        <div class="kawaii-hearts">♡ ✿ ♡ 🌿 ♡ ✿ ♡</div>
+    </header>
+
+    <main id="lotesGrid" class="lotes-grid"></main>
+</div>
+
+<div id="loteModal" class="modal-overlay">
+    <div class="modal-card">
+        <h2 id="modalTitulo">Lote</h2>
+        <div id="modalZona" class="modal-zona-destacada"></div>
+        <div class="modal-info">
+            <p><strong>Grupo asignado:</strong> <span id="modalGrupo"></span></p>
+            <p><strong>Responsable / Docentes:</strong> <span id="modalResponsable"></span></p>
+            <p id="modalPendientes" class="pendientes-box">Tareas pendientes: 0</p>
+        </div>
+        <div class="modal-actions">
+            <button id="cerrarModal" class="close-modal-btn" type="button">Cerrar</button>
+            <button id="irVerTareas" class="ver-tareas-btn" type="button">Ver tareas</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = "botanicare_tareas_v1";
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+let loteSeleccionadoActual = null;
+
+const lotesPorDefecto = [
+    { numero: "00", zona: "Rosas", grupo: "1A", responsables: ["Xochilt Judith Alor Cadena", "Silvia del Carmen Monjaraz Nizimura"] },
+    { numero: "01", zona: "Jardín Etnobotánico", grupo: "3J, 1M", responsables: ["Nancy Rocío Castillo López", "Shaira Guadalupe Rodríguez Rojas"] },
+    { numero: "02", zona: "Cítricos", grupo: "3D", responsables: ["Teresa de Jesús Hernández Munguía"] },
+    { numero: "03", zona: "Jardín Conservador", grupo: "1J", responsables: ["Martha Elena Cervantes Oseguera"] },
+    { numero: "04", zona: "Varias Especies", grupo: "5H", responsables: ["Eduardo Felipe Sánchez"] },
+    { numero: "05", zona: "Caladios y Lirios", grupo: "5J", responsables: ["Aldo Javier Rodríguez Juárez", "Lizbeth Jiménez García"] },
+    { numero: "06", zona: "Hierbas e Infusiones", grupo: "5G", responsables: ["Melina Yamileth Vicente Hernández", "Daniela Robles Hernández"] },
+    { numero: "07", zona: "Enredaderas", grupo: "5D", responsables: ["Yaner Aray de León Magariño", "Ana Isabel Hernández Jacobo"] },
+    { numero: "08", zona: "Jardín Tropical", grupo: "3C, 5C", responsables: ["Abraham Candelaria Cruz", "Jorge Juan Chiñas Márquez"] },
+    { numero: "09", zona: "Bugambilias", grupo: "3F, 5K", responsables: ["Angélica Rosaldo Martínez", "Katya Itzel Marín Aguilar"] },
+    { numero: "10", zona: "Orquídeas", grupo: "5E", responsables: ["Ana Martha Mares Cabra"] },
+    { numero: "11", zona: "Frutas y Verduras", grupo: "1B, 5B", responsables: ["José Manuel Aguirre Rodríguez", "Benjamín Aguirre Rodríguez"] },
+    { numero: "12", zona: "Hortalizas", grupo: "3H", responsables: ["María Eugenia Romay Castillo"] },
+    { numero: "13", zona: "Cactáceas y Suculentas", grupo: "1H", responsables: ["Michelle Guadalupe Portilla Guerrero"] },
+    { numero: "14", zona: "Plantas Aromáticas", grupo: "5F, 3K", responsables: ["Paula Luciana Hernández Juárez", "Andrea Hernández Martínez"] },
+    { numero: "15", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "16", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "17", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "18", zona: "Medicinales y Combustibles", grupo: "3I, 3B", responsables: ["María del Carmen Cortés Alvarado", "Martha Paxtián Díaz"] },
+    { numero: "19", zona: "Composta", grupo: "Todos", responsables: ["Todos"] },
+    { numero: "20", zona: "Rosas del Desierto", grupo: "1G", responsables: ["Esmeralda López Valdivieso"] },
+    { numero: "21", zona: "Polinizadores", grupo: "3A, 5I", responsables: ["Elvia Lizeth Hipólito Hernández", "Andrea García Rojas"] },
+    { numero: "22", zona: "Hortalizas", grupo: "1I", responsables: ["Ángeles Alavez Orozco"] },
+    { numero: "23", zona: "Espacio Lúdico", grupo: "1K", responsables: ["Crescencio Alejandro Bringas Rojas"] },
+    { numero: "24", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
+];
+
+function formatearLote(item) {
+    let textoResponsable = "Sin Asignar";
+    if (Array.isArray(item.responsables)) {
+        textoResponsable = item.responsables.length > 0 ? item.responsables.join(", ") : "Sin Asignar";
+    } else if (typeof item.responsable === "string" && item.responsable.trim()) {
+        textoResponsable = item.responsable.trim();
+    }
+    return {
+        numero: String(item.numero),
+        zona: String(item.zona || "Sin Asignar"),
+        grupo: String(item.grupo || "Sin Asignar"),
+        responsable: textoResponsable
+    };
+}
+
+function obtenerLotesActuales() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados) && guardados.length > 0) {
+            return guardados.map(formatearLote);
+        }
+    } catch {}
+    return lotesPorDefecto.map(formatearLote);
+}
+
+function obtenerPendientesPorLote(numeroLote) {
+    try {
+        const tareas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const ahora = Date.now();
+        return tareas.filter(t => t.lote === numeroLote && !t.completada && ahora < t.fechaLimite).length;
+    } catch {
+        return 0;
+    }
+}
+
+const grid = document.getElementById("lotesGrid");
+const buscador = document.getElementById("buscadorLotes");
+const modal = document.getElementById("loteModal");
+
+function renderLotes(filtro = "") {
+    const texto = filtro.trim().toLowerCase();
+    const lotesData = obtenerLotesActuales();
+    grid.innerHTML = "";
+
+    const filtrados = lotesData.filter(lote =>
+        lote.numero.toLowerCase().includes(texto) ||
+        lote.zona.toLowerCase().includes(texto) ||
+        lote.grupo.toLowerCase().includes(texto) ||
+        lote.responsable.toLowerCase().includes(texto)
+    );
+
+    if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; font-weight:700;">No se encontraron lotes con ese filtro 🌱</p>`;
+        return;
+    }
+
+    filtrados.forEach(lote => {
+        const pendientes = obtenerPendientesPorLote(lote.numero);
+        const card = document.createElement("article");
+        card.className = "lote-card";
+        card.innerHTML = `
+            <div class="lote-numero">Lote ${lote.numero}</div>
+            <div class="lote-zona">(${lote.zona})</div>
+            <div class="lote-grupo">Grupo: ${lote.grupo}</div>
+            <div class="lote-pendientes-pill">Tareas pendientes: ${pendientes}</div>
+        `;
+        card.addEventListener("click", () => abrirModal(lote));
+        grid.appendChild(card);
+    });
+}
+
+function abrirModal(lote) {
+    loteSeleccionadoActual = lote.numero;
+    const pendientes = obtenerPendientesPorLote(lote.numero);
+    document.getElementById("modalTitulo").textContent = `Lote ${lote.numero}`;
+    document.getElementById("modalZona").textContent = `Zona: "${lote.zona}"`;
+    document.getElementById("modalGrupo").textContent = lote.grupo;
+    document.getElementById("modalResponsable").textContent = lote.responsable;
+    document.getElementById("modalPendientes").textContent = `Tareas pendientes: ${pendientes}`;
+    modal.style.display = "flex";
+}
+
+document.getElementById("cerrarModal").addEventListener("click", () => {
+    modal.style.display = "none";
+});
+
+document.getElementById("irVerTareas").addEventListener("click", () => {
+    if (loteSeleccionadoActual) {
+        window.location.href = `tareas.html?lote=${encodeURIComponent(loteSeleccionadoActual)}`;
+    }
+});
+
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+});
+
+buscador.addEventListener("input", (e) => {
+    renderLotes(e.target.value);
+});
+
+renderLotes();
+</script>
+
+</body>
+</html>
+
+
+tareas.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Tareas</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.wrapper {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nav-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.lote-selector {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--verde-esmeralda);
+    background: #ffffff;
+    color: var(--verde-profundo);
+    font-weight: 700;
+}
+
+.banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 55%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 30px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 24px rgba(31, 78, 35, 0.12);
+}
+
+.banner h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+}
+
+.banner p {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.tareas-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tarea-card {
+    background: #ffffff;
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr auto;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 20px rgba(31, 78, 35, 0.1);
+}
+
+.alumno-nombre {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.tarea-texto {
+    margin-top: 4px;
+    color: #2f5432;
+    font-size: 0.98rem;
+}
+
+.reloj-box {
+    text-align: center;
+    background: #f3faf1;
+    border: 2px solid rgba(46, 125, 50, 0.25);
+    border-radius: 18px;
+    padding: 10px 14px;
+}
+
+.reloj-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #456b48;
+    text-transform: uppercase;
+}
+
+.reloj-tiempo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--verde-profundo);
+    margin-top: 2px;
+}
+
+.estado-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.estado-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.estado-incompleta {
+    background: #fff3cd;
+    color: #7a5600;
+    border: 1.5px solid #e0b84c;
+}
+
+.estado-vencida {
+    background: #ffd6de;
+    color: #8b152b;
+    border: 1.5px solid #e06c82;
+}
+
+.accion-completa-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.evidencia-cuadrado {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px dashed var(--verde-esmeralda);
+    background: #f4fbf2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    overflow: hidden;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+}
+
+.evidencia-cuadrado img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-completar {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-completar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 780px) {
+    .tarea-card {
+        grid-template-columns: 1fr;
+    }
+    .estado-area {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <div class="nav-group">
+            <a class="nav-pill" href="index.html">← Inicio</a>
+            <a class="nav-pill" href="lotes.html">← Lotes</a>
+        </div>
+        <select id="cambioLote" class="lote-selector" aria-label="Seleccionar lote"></select>
+    </div>
+
+    <header class="banner">
+        <h1 id="tituloLote">Tareas asignadas 🌿</h1>
+        <p id="subtituloZona">Consulta tus tareas pendientes · Para ver todos los lotes entra a Lotes</p>
+    </header>
+
+    <main id="contenedorTareas" class="tareas-container"></main>
+</div>
+
+<script>
+const STORAGE_KEY = "botanicare_tareas_v1";
+const SESION_KEY = "botanicare_sesion_v1";
+
+const zonasLotes = {
+    "00": "Rosas", "01": "Jardín Etnobotánico", "02": "Cítricos", "03": "Jardín Conservador",
+    "04": "Varias Especies", "05": "Caladios y Lirios", "06": "Hierbas e Infusiones", "07": "Enredaderas",
+    "08": "Jardín Tropical", "09": "Bugambilias", "10": "Orquídeas", "11": "Frutas y Verduras",
+    "12": "Hortalizas", "13": "Cactáceas y Suculentas", "14": "Plantas Aromáticas", "15": "Sin Asignar",
+    "16": "Sin Asignar", "17": "Sin Asignar", "18": "Medicinales y Combustibles", "19": "Composta",
+    "20": "Rosas del Desierto", "21": "Polinizadores", "22": "Hortalizas", "23": "Espacio Lúdico",
+    "24": "Sin Asignar", "25": "Cuatro Estaciones"
+};
+
+const params = new URLSearchParams(window.location.search);
+const loteParam = params.get("lote");
+let loteActual = (loteParam && zonasLotes[loteParam]) ? loteParam : "";
+
+const sesion = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+const alumnoActivo = (sesion && sesion.rol === "alumno") ? sesion : null;
+
+const selector = document.getElementById("cambioLote");
+const optVacio = document.createElement("option");
+optVacio.value = "";
+optVacio.textContent = "Elige un lote...";
+if (!loteActual) optVacio.selected = true;
+selector.appendChild(optVacio);
+
+Object.keys(zonasLotes)
+    .sort((a, b) => Number(a) - Number(b))
+    .forEach(num => {
+        const opt = document.createElement("option");
+        opt.value = num;
+        opt.textContent = `Lote ${num} (${zonasLotes[num]})`;
+        if (num === loteActual) opt.selected = true;
+        selector.appendChild(opt);
+    });
+
+selector.addEventListener("change", (e) => {
+    const val = e.target.value;
+    window.location.href = val ? `tareas.html?lote=${encodeURIComponent(val)}` : "tareas.html";
+});
+
+if (loteActual) {
+    document.getElementById("tituloLote").textContent = `Lote ${loteActual} 🌸`;
+    document.getElementById("subtituloZona").textContent = `Zona: "${zonasLotes[loteActual]}" · Límite por tarea: 6:00 horas · Evidencia obligatoria`;
+} else if (alumnoActivo) {
+    document.getElementById("tituloLote").textContent = `Tareas de ${alumnoActivo.nombre} 🌸`;
+    document.getElementById("subtituloZona").textContent = `Para explorar todos los lotes y zonas ve a la página de Lotes`;
+} else {
+    document.getElementById("tituloLote").textContent = `Tareas asignadas 🌸`;
+    document.getElementById("subtituloZona").textContent = `Si quieres ver todas las tareas por lote, ve a la página de Lotes`;
+}
+
+const fotosTemporales = {};
+
+function obtenerTareas() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarTareas(tareas) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tareas));
+}
+
+function formatearReloj(ms) {
+    const seg = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(seg / 3600)).padStart(2, "0");
+    const m = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
+    const s = String(seg % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+}
+
+function seleccionarFoto(idTarea) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = () => {
+        const archivo = input.files[0];
+        if (!archivo) return;
+        const lector = new FileReader();
+        lector.onload = () => {
+            fotosTemporales[idTarea] = lector.result;
+            renderTareas();
+        };
+        lector.readAsDataURL(archivo);
+    };
+    input.click();
+}
+
+function marcarCompleta(id) {
+    const ahora = Date.now();
+    const foto = fotosTemporales[id];
+    if (!foto) {
+        alert("Debes agregar una foto de evidencia en el cuadrado antes de marcar la tarea como completa.");
+        return;
+    }
+
+    const tareas = obtenerTareas();
+    const actualizada = tareas.map(t => {
+        if (t.id === id && ahora < t.fechaLimite) {
+            return { ...t, completada: true, evidenciaFoto: foto };
+        }
+        return t;
+    });
+
+    guardarTareas(actualizada);
+    delete fotosTemporales[id];
+    renderTareas();
+}
+
+function perteneceAlAlumno(tarea, alumno) {
+    if (!alumno) return false;
+    const nombreAlumno = (alumno.nombre || "").trim().toLowerCase();
+    const controlAlumno = (alumno.numero_control || "").trim().toLowerCase();
+    const campoAlumnoTarea = (tarea.alumno || "").trim().toLowerCase();
+    const campoNombreTarea = (tarea.alumnoNombre || "").trim().toLowerCase();
+    const campoControlTarea = (tarea.numero_control || "").trim().toLowerCase();
+
+    if (controlAlumno && campoControlTarea && controlAlumno === campoControlTarea) return true;
+    if (nombreAlumno && (campoNombreTarea === nombreAlumno || campoAlumnoTarea.includes(nombreAlumno))) return true;
+    return false;
+}
+
+function renderTareas() {
+    const ahora = Date.now();
+    // Solo mostrar tareas activas (no completadas ni marcadas como incidencia); al completarse se eliminan de aquí
+    const todasActivas = obtenerTareas().filter(t => !t.completada && !t.incidenciaMarcada);
+
+    let filtradas = [];
+    if (loteActual) {
+        filtradas = todasActivas.filter(t => t.lote === loteActual);
+    } else if (alumnoActivo) {
+        filtradas = todasActivas.filter(t => perteneceAlAlumno(t, alumnoActivo));
+    }
+
+    const cont = document.getElementById("contenedorTareas");
+
+    if (filtradas.length === 0) {
+        cont.innerHTML = `<div class="tarea-card" style="grid-template-columns:1fr; text-align:center;">
+            <p class="alumno-nombre">No hay tareas 🌿</p>
+        </div>`;
+        return;
+    }
+
+    cont.innerHTML = "";
+    filtradas.forEach(t => {
+        const restante = Math.max(0, t.fechaLimite - ahora);
+        const vencida = ahora >= t.fechaLimite;
+        const fotoActual = fotosTemporales[t.id];
+        const tieneEvidencia = Boolean(fotoActual);
+
+        let estadoTexto = "Incompleta";
+        let estadoClase = "estado-incompleta";
+        if (vencida) {
+            estadoTexto = "Tiempo agotado";
+            estadoClase = "estado-vencida";
+        }
+
+        const contenidoCuadrado = fotoActual
+            ? `<img src="${fotoActual}" alt="Evidencia">`
+            : `+`;
+
+        const bloquearBoton = vencida || !tieneEvidencia;
+
+        const card = document.createElement("article");
+        card.className = "tarea-card";
+        card.innerHTML = `
+            <div>
+                <div class="alumno-nombre">Lote ${t.lote} (${zonasLotes[t.lote] || ""}) · Alumno: ${t.alumno}</div>
+                <div class="tarea-texto">Tarea: ${t.descripcion}</div>
+            </div>
+            <div class="reloj-box">
+                <div class="reloj-label">Tiempo límite (6:00 h)</div>
+                <div class="reloj-tiempo">${formatearReloj(restante)}</div>
+            </div>
+            <div class="estado-area">
+                <span class="estado-tag ${estadoClase}">${estadoTexto}</span>
+                <div class="accion-completa-row">
+                    <div class="evidencia-cuadrado" title="Agregar foto de evidencia (obligatoria)"
+                        onclick="${vencida ? "" : `seleccionarFoto('${t.id}')`}">
+                        ${contenidoCuadrado}
+                    </div>
+                    <button class="btn-completar" type="button"
+                        ${bloquearBoton ? "disabled" : ""}
+                        onclick="marcarCompleta('${t.id}')">
+                        Marcar completa
+                    </button>
+                </div>
+            </div>
+        `;
+        cont.appendChild(card);
+    });
+}
+
+renderTareas();
+setInterval(renderTareas, 1000);
+</script>
+</body>
+</html>

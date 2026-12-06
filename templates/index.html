@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1b3b1e;
+}
+
+.container {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    background: #0f2411;
+}
+
+.sidebar {
+    width: 340px;
+    min-width: 300px;
+    height: 100%;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 28px;
+    position: relative;
+    z-index: 5;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+}
+
+.logo {
+    width: 100%;
+    text-align: center;
+    color: var(--verde-profundo);
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid rgba(46, 125, 50, 0.25);
+    text-shadow: 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+.logo::after {
+    content: " 🌿";
+    font-size: 2rem;
+}
+
+.menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    margin: auto 0;
+}
+
+.btn {
+    width: 100%;
+    height: 92px;
+    border: none;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #68c447 0%, #3b9138 60%, #26692b 100%);
+    color: #ffffff;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(38, 105, 43, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-4px) scale(1.02);
+    filter: brightness(1.06);
+    box-shadow: 0 12px 24px rgba(31, 78, 35, 0.42);
+}
+
+.btn:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+.sidebar-footer {
+    font-size: 0.85rem;
+    color: var(--verde-esmeralda);
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.main-content {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.main-content::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 65px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(216, 239, 210, 0.4), transparent);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.top-right-controls {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    z-index: 10;
+}
+
+.incidencias-pill {
+    display: none;
+    background: #ffe6ec;
+    color: #8b152b;
+    border: 2px solid #e06c82;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    box-shadow: 0 4px 12px rgba(139, 21, 43, 0.16);
+}
+
+.login-bar {
+    background: linear-gradient(135deg, var(--verde-suave-1) 0%, var(--verde-suave-2) 100%);
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #163612;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(46, 125, 50, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.login-bar:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.03);
+}
+
+.video-container {
+    width: 100%;
+    height: 100%;
+}
+
+.video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 25, 12, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(3px);
+    padding: 16px;
+}
+
+.modal-box {
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 24px;
+    border: 2px solid var(--verde-suave-2);
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.3);
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.modal-box h2 {
+    color: var(--verde-profundo);
+    margin-bottom: 10px;
+}
+
+.sesion-subinfo {
+    background: #f2fbf0;
+    border: 1.5px solid #c6e6bf;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    color: var(--verde-profundo);
+    font-size: 0.9rem;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.menu-sesion-opciones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.opcion-sesion-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.opcion-sesion-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+}
+
+.btn-ver-panel {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+}
+
+.btn-cambiar-cuenta {
+    background: #e9f6e6;
+    color: var(--verde-profundo);
+    border: 2px solid #76c865;
+}
+
+.btn-cerrar-sesion {
+    background: #ffe8ed;
+    color: #8b152b;
+    border: 2px solid #e38a9c;
+}
+
+.rol-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.rol-btn {
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 2px solid #c6dac2;
+    background: #f5fbf4;
+    color: var(--verde-profundo);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.rol-btn.activo {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    border-color: var(--verde-esmeralda);
+}
+
+.modal-box input,
+.modal-box select {
+    width: 100%;
+    padding: 10px 13px;
+    margin-bottom: 10px;
+    border: 1.5px solid #c6dac2;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    color: var(--verde-profundo);
+    background: #ffffff;
+}
+
+.modal-error {
+    color: #9e1b32;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-height: 18px;
+    margin-bottom: 6px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.btn-confirm {
+    background: linear-gradient(135deg, #56b842, #2e7d32);
+    color: #ffffff;
+}
+
+.btn-cancel {
+    background: #e6ebe5;
+    color: #2c3e2b;
+}
+
+@media (max-width: 820px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        padding: 20px;
+        gap: 14px;
+    }
+
+    .logo {
+        font-size: 1.9rem;
+        padding-bottom: 10px;
+    }
+
+    .menu {
+        flex-direction: row;
+        gap: 14px;
+    }
+
+    .btn {
+        height: 62px;
+        font-size: 1.15rem;
+        border-radius: 20px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        flex: 1;
+        width: 100%;
+    }
+
+    .main-content::before {
+        display: none;
+    }
+
+    .top-right-controls {
+        top: 14px;
+        right: 14px;
+    }
+
+    .login-bar {
+        padding: 9px 18px;
+        font-size: 0.88rem;
+        max-width: 220px;
+    }
+}
+
+/* CHATBOT */
+#chatbot {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    height: 430px;
+    max-height: calc(100vh - 40px);
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    z-index: 9999;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    flex-direction: column;
+    transition: all 0.22s ease;
+}
+
+#chatbot.fullscreen {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+}
+
+#chatHeader {
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.chat-icon-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    font-size: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+#abrirChat {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+#abrirChat:hover {
+    transform: scale(1.06);
+    filter: brightness(1.05);
+}
+
+#chatMensajes {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    background: #f7fff6;
+}
+
+.bot-msg {
+    background: #d9f3d3;
+    color: #163612;
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.user-msg {
+    background: #2e7d32;
+    color: #ffffff;
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    text-align: right;
+    font-size: 0.92rem;
+}
+
+.preguntas-rapidas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background: #eefbea;
+    border-radius: 12px;
+}
+
+.quick-btn {
+    border: none;
+    background: #dff1da;
+    color: #1f4e23;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.quick-btn:hover {
+    background: #c9eac1;
+}
+
+.chatInputArea {
+    display: flex;
+    border-top: 1px solid #ddd;
+    flex-shrink: 0;
+}
+
+#preguntaChat {
+    flex: 1;
+    border: none;
+    padding: 12px;
+    outline: none;
+    font-size: 0.92rem;
+}
+
+#enviarChat {
+    border: none;
+    background: #2e7d32;
+    color: #ffffff;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+#enviarChat:hover {
+    background: #1f4e23;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <div class="logo">BotaniCare</div>
+
+        <nav class="menu">
+            <button id="btnIrLotes" class="btn" type="button">
+                Lote
+            </button>
+
+            <button id="btnIrTareas" class="btn" type="button">
+                Tareas
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">Control y seguimiento botánico</div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-right-controls">
+            <div id="incidenciasBadge" class="incidencias-pill">Incidencias: 0</div>
+            <button id="btnLogin" class="login-bar" type="button">Iniciar sesión</button>
+        </div>
+
+        <div class="video-container">
+            <video
+                id="botaniVideo"
+                autoplay
+                muted
+                loop
+                playsinline
+                disablePictureInPicture>
+                <source src="../static/j.mp4" type="video/mp4">
+                Tu navegador no soporta video HTML5.
+            </video>
+        </div>
+    </main>
+
+</div>
+
+<!-- MODAL OPCIONES DE SESIÓN ACTIVA -->
+<div id="sesionModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Sesión activa</h2>
+        <div id="sesionInfoTexto" class="sesion-subinfo"></div>
+
+        <div class="menu-sesion-opciones">
+            <button type="button" id="btnVerPanel" class="opcion-sesion-btn btn-ver-panel">
+                Ver panel
+            </button>
+            <button type="button" id="btnCambiarCuenta" class="opcion-sesion-btn btn-cambiar-cuenta">
+                Cambiar de cuenta
+            </button>
+            <button type="button" id="btnCerrarSesionModal" class="opcion-sesion-btn btn-cerrar-sesion">
+                Cerrar sesión
+            </button>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="closeSesionModal">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL INICIAR SESIÓN -->
+<div id="loginModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Iniciar sesión</h2>
+
+        <div class="rol-selector">
+            <button type="button" id="rolMaestroBtn" class="rol-btn activo">Maestro</button>
+            <button type="button" id="rolDireccionBtn" class="rol-btn">Dirección</button>
+            <button type="button" id="rolAlumnoBtn" class="rol-btn">Alumno</button>
+        </div>
+
+        <div id="formStaff">
+            <input type="email" id="correoStaff" placeholder="Correo">
+            <input type="password" id="passStaff" placeholder="Contraseña">
+        </div>
+
+        <div id="formAlumno" style="display: none;">
+            <input type="text" id="aluNombre" placeholder="Nombre completo">
+            <input type="text" id="aluGrupo" placeholder="Grupo">
+            <input type="text" id="aluSemestre" placeholder="Semestre">
+            <select id="aluEspecialidad" aria-label="Especialidad">
+                <option value="" disabled selected>Especialidad</option>
+                <option value="Programación">Programación</option>
+                <option value="Laboratorista">Laboratorista</option>
+                <option value="Inteligencia Artificial">Inteligencia Artificial</option>
+                <option value="Electricidad">Electricidad</option>
+                <option value="Comercio">Comercio</option>
+            </select>
+            <input
+                type="text"
+                id="aluControl"
+                inputmode="numeric"
+                maxlength="14"
+                placeholder="Número de control">
+        </div>
+
+        <div id="loginError" class="modal-error"></div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-confirm" id="confirmLogin">Entrar</button>
+            <button type="button" class="btn-cancel" id="closeModal">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHATBOT -->
+<button id="abrirChat" type="button" aria-label="Abrir chat">💬</button>
+
+<div id="chatbot">
+    <div id="chatHeader">
+        <span>🌿 BotaniBot</span>
+        <div class="chat-header-actions">
+            <button id="ampliarChat" class="chat-icon-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+            <button id="cerrarChat" class="chat-icon-btn" type="button" aria-label="Cerrar chat" title="Cerrar">✖</button>
+        </div>
+    </div>
+
+    <div id="chatMensajes"></div>
+
+    <div class="chatInputArea">
+        <input type="text" id="preguntaChat" placeholder="Escribe tu pregunta...">
+        <button id="enviarChat" type="button">Enviar</button>
+    </div>
+</div>
+
+<script>
+const SESION_KEY = "botanicare_sesion_v1";
+const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
+const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
+const STORAGE_KEY = "botanicare_tareas_v1";
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+const RUTA_LOTES = "./lotes.html";
+const RUTA_TAREAS = "./tareas.html";
+const RUTA_MAESTRO = "./a.html";
+const RUTA_DI = "./di.html";
+
+function irA(ruta) {
+    window.location.href = ruta;
+}
+
+const video = document.getElementById("botaniVideo");
+if (video) {
+    video.controls = false;
+    video.addEventListener("contextmenu", (e) => e.preventDefault());
+    video.addEventListener("pause", () => {
+        video.play().catch(() => {});
+    });
+    window.addEventListener("load", () => {
+        video.play().catch(() => {});
+    });
+}
+
+let rolSeleccionado = "maestro";
+const rolMaestroBtn = document.getElementById("rolMaestroBtn");
+const rolDireccionBtn = document.getElementById("rolDireccionBtn");
+const rolAlumnoBtn = document.getElementById("rolAlumnoBtn");
+const formStaff = document.getElementById("formStaff");
+const formAlumno = document.getElementById("formAlumno");
+const loginError = document.getElementById("loginError");
+const btnLogin = document.getElementById("btnLogin");
+const incidenciasBadge = document.getElementById("incidenciasBadge");
+const loginModal = document.getElementById("loginModal");
+const sesionModal = document.getElementById("sesionModal");
+const sesionInfoTexto = document.getElementById("sesionInfoTexto");
+const btnVerPanel = document.getElementById("btnVerPanel");
+const btnCambiarCuenta = document.getElementById("btnCambiarCuenta");
+const btnCerrarSesionModal = document.getElementById("btnCerrarSesionModal");
+
+const aluNombreInput = document.getElementById("aluNombre");
+const aluGrupoInput = document.getElementById("aluGrupo");
+const aluSemestreInput = document.getElementById("aluSemestre");
+const aluControlInput = document.getElementById("aluControl");
+
+document.getElementById("btnIrLotes").addEventListener("click", (e) => {
+    e.preventDefault();
+    irA(RUTA_LOTES);
+});
+
+document.getElementById("btnIrTareas").addEventListener("click", (e) => {
+    e.preventDefault();
+    irA(RUTA_TAREAS);
+});
+
+aluNombreInput.addEventListener("input", () => {
+    aluNombreInput.value = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "");
+});
+
+aluGrupoInput.addEventListener("input", () => {
+    const val = aluGrupoInput.value.trim().toUpperCase();
+    if (val && !/^[A-F]$/.test(val)) {
+        loginError.textContent = "El campo Grupo debe ser rellenado con literal (A a F).";
+    } else if (loginError.textContent.includes("Grupo")) {
+        loginError.textContent = "";
+    }
+});
+
+aluSemestreInput.addEventListener("input", () => {
+    const val = aluSemestreInput.value.trim();
+    if (val && !/^[1-6]$/.test(val)) {
+        loginError.textContent = "El campo Semestre debe ser rellenado con número (1 a 6).";
+    } else if (loginError.textContent.includes("Semestre")) {
+        loginError.textContent = "";
+    }
+});
+
+aluControlInput.addEventListener("input", () => {
+    aluControlInput.value = aluControlInput.value.replace(/\D/g, "").slice(0, 14);
+});
+
+function obtenerIncidenciasAlumno(sesion) {
+    if (!sesion || sesion.rol !== "alumno") return 0;
+    try {
+        const mapa = JSON.parse(localStorage.getItem(INCIDENCIAS_KEY) || "{}");
+        const porControl = mapa[sesion.numero_control] || 0;
+        const porNombre = mapa[(sesion.nombre || "").toLowerCase()] || mapa[sesion.nombre] || 0;
+        return Math.max(porControl, porNombre);
+    } catch {
+        return 0;
+    }
+}
+
+function leerSesion() {
+    try {
+        return JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+    } catch {
+        return null;
+    }
+}
+
+function borrarSesion() {
+    try {
+        localStorage.removeItem(SESION_KEY);
+        sessionStorage.removeItem(SESION_KEY);
+    } catch {}
+}
+
+function limpiarCamposLogin(rolInicial = "maestro") {
+    document.getElementById("correoStaff").value = "";
+    document.getElementById("passStaff").value = "";
+    aluNombreInput.value = "";
+    aluGrupoInput.value = "";
+    aluSemestreInput.value = "";
+    document.getElementById("aluEspecialidad").value = "";
+    aluControlInput.value = "";
+    loginError.textContent = "";
+    seleccionarRol(rolInicial);
+}
+
+function actualizarEstadoUI() {
+    const sesion = leerSesion();
+    if (sesion && sesion.rol === "maestro") {
+        btnLogin.textContent = sesion.correo || "Maestro";
+        incidenciasBadge.style.display = "none";
+    } else if (sesion && sesion.rol === "direccion") {
+        btnLogin.textContent = sesion.correo || "Dirección";
+        incidenciasBadge.style.display = "none";
+    } else if (sesion && sesion.rol === "alumno") {
+        const totalInc = obtenerIncidenciasAlumno(sesion);
+        btnLogin.textContent = sesion.nombre || "Alumno";
+        incidenciasBadge.textContent = `Incidencias: ${totalInc}`;
+        incidenciasBadge.style.display = "inline-block";
+    } else {
+        btnLogin.textContent = "Iniciar sesión";
+        incidenciasBadge.style.display = "none";
+    }
+}
+
+function seleccionarRol(rol) {
+    rolSeleccionado = rol;
+    rolMaestroBtn.classList.toggle("activo", rol === "maestro");
+    rolDireccionBtn.classList.toggle("activo", rol === "direccion");
+    rolAlumnoBtn.classList.toggle("activo", rol === "alumno");
+
+    if (rol === "alumno") {
+        formAlumno.style.display = "block";
+        formStaff.style.display = "none";
+    } else {
+        formStaff.style.display = "block";
+        formAlumno.style.display = "none";
+    }
+    loginError.textContent = "";
+}
+
+rolMaestroBtn.addEventListener("click", () => seleccionarRol("maestro"));
+rolDireccionBtn.addEventListener("click", () => seleccionarRol("direccion"));
+rolAlumnoBtn.addEventListener("click", () => seleccionarRol("alumno"));
+
+function abrirModalSesionActiva(sesion) {
+    if (sesion.rol === "direccion") {
+        sesionInfoTexto.textContent = `Dirección · ${sesion.correo || "direc@gmail.com"}`;
+        btnVerPanel.style.display = "block";
+    } else if (sesion.rol === "maestro") {
+        const turnoTxt = sesion.turno ? ` (${sesion.turno})` : "";
+        sesionInfoTexto.textContent = `Maestro${turnoTxt} · ${sesion.correo || ""}`;
+        btnVerPanel.style.display = "block";
+    } else {
+        sesionInfoTexto.textContent = `Alumno · ${sesion.nombre || ""} (${sesion.numero_control || ""})`;
+        btnVerPanel.style.display = "none";
+    }
+    sesionModal.style.display = "flex";
+}
+
+btnLogin.addEventListener("click", () => {
+    const sesion = leerSesion();
+    if (sesion && sesion.rol) {
+        abrirModalSesionActiva(sesion);
+    } else {
+        limpiarCamposLogin("maestro");
+        loginModal.style.display = "flex";
+    }
+});
+
+btnVerPanel.addEventListener("click", () => {
+    const sesion = leerSesion();
+    sesionModal.style.display = "none";
+    if (!sesion) return;
+    if (sesion.rol === "direccion") {
+        irA(RUTA_DI);
+    } else if (sesion.rol === "maestro") {
+        irA(RUTA_MAESTRO);
+    }
+});
+
+btnCambiarCuenta.addEventListener("click", () => {
+    const sesionActual = leerSesion();
+    const rolActual = sesionActual && sesionActual.rol ? sesionActual.rol : "maestro";
+    sesionModal.style.display = "none";
+    borrarSesion();
+    actualizarEstadoUI();
+    limpiarCamposLogin(rolActual);
+    loginModal.style.display = "flex";
+});
+
+btnCerrarSesionModal.addEventListener("click", () => {
+    borrarSesion();
+    sesionModal.style.display = "none";
+    actualizarEstadoUI();
+});
+
+document.getElementById("closeSesionModal").addEventListener("click", () => {
+    sesionModal.style.display = "none";
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+    loginModal.style.display = "none";
+});
+
+function guardarAlumnoLocal(alumnoData) {
+    try {
+        const lista = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
+        const idx = lista.findIndex(a => String(a.numero_control) === String(alumnoData.numero_control));
+        if (idx >= 0) lista[idx] = { ...lista[idx], ...alumnoData };
+        else lista.push(alumnoData);
+        localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(lista));
+    } catch {
+    }
+}
+
+async function registrarAlumnoEnBD(alumnoData) {
+    guardarAlumnoLocal(alumnoData);
+    try {
+        const res = await fetch("/api/alu/registro", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(alumnoData)
+        });
+        if (!res.ok) return alumnoData;
+        const guardado = await res.json();
+        if (guardado && guardado.numero_control) {
+            guardarAlumnoLocal(guardado);
+            return guardado;
+        }
+        return alumnoData;
+    } catch {
+        return alumnoData;
+    }
+}
+
+document.getElementById("confirmLogin").addEventListener("click", () => {
+    loginError.textContent = "";
+
+    if (rolSeleccionado === "maestro" || rolSeleccionado === "direccion") {
+        const correo = document.getElementById("correoStaff").value.trim().toLowerCase();
+        const pass = document.getElementById("passStaff").value;
+
+        if (!correo || !correo.includes("@")) {
+            loginError.textContent = "El correo debe llevar un @.";
+            return;
+        }
+
+        if (rolSeleccionado === "direccion") {
+            if (correo === "direc@gmail.com" && pass === "234567") {
+                localStorage.setItem(SESION_KEY, JSON.stringify({
+                    rol: "direccion",
+                    correo
+                }));
+                loginModal.style.display = "none";
+                actualizarEstadoUI();
+                irA(RUTA_DI);
+                return;
+            }
+            loginError.textContent = "Usa la cuenta y contraseña correctas.";
+            return;
+        }
+
+        if (rolSeleccionado === "maestro") {
+            if ((correo === "mm@gmail.com" || correo === "mv@gmail.com") && pass === "123456") {
+                const turno = correo === "mm@gmail.com" ? "matutino" : "vespertino";
+                localStorage.setItem(SESION_KEY, JSON.stringify({
+                    rol: "maestro",
+                    correo,
+                    turno
+                }));
+                loginModal.style.display = "none";
+                actualizarEstadoUI();
+                irA(RUTA_MAESTRO);
+                return;
+            }
+            loginError.textContent = "Usa la cuenta y contraseña correctas.";
+            return;
+        }
+    } else {
+        const nombre = aluNombreInput.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]/g, "").trim();
+        const grupo = aluGrupoInput.value.trim().toUpperCase();
+        const semestre = aluSemestreInput.value.trim();
+        const especialidad = document.getElementById("aluEspecialidad").value;
+        const numero_control = aluControlInput.value.replace(/\D/g, "").slice(0, 14);
+
+        if (!nombre || !grupo || !semestre || !especialidad || !numero_control) {
+            loginError.textContent = "Completa todos los campos del alumno.";
+            return;
+        }
+
+        if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(nombre)) {
+            loginError.textContent = "El nombre solo debe contener letras.";
+            return;
+        }
+
+        if (!/^[A-F]$/.test(grupo)) {
+            loginError.textContent = "El campo Grupo debe ser rellenado con literal (A a F).";
+            return;
+        }
+
+        if (!/^[1-6]$/.test(semestre)) {
+            loginError.textContent = "El campo Semestre debe ser rellenado con número (1 a 6).";
+            return;
+        }
+
+        if (!/^\d{1,14}$/.test(numero_control)) {
+            loginError.textContent = "El número de control solo debe contener números.";
+            return;
+        }
+
+        const alumno = { nombre, grupo, semestre, especialidad, numero_control };
+        guardarAlumnoLocal(alumno);
+
+        localStorage.setItem(SESION_KEY, JSON.stringify({
+            rol: "alumno",
+            ...alumno
+        }));
+
+        loginModal.style.display = "none";
+        actualizarEstadoUI();
+    }
+});
+
+window.addEventListener("click", (e) => {
+    if (e.target === loginModal) {
+        loginModal.style.display = "none";
+    }
+    if (e.target === sesionModal) {
+        sesionModal.style.display = "none";
+    }
+});
+
+actualizarEstadoUI();
+
+const lotesPorDefecto = [
+    { numero: "00", zona: "Rosas", grupo: "1A", responsables: ["Xochilt Judith Alor Cadena", "Silvia del Carmen Monjaraz Nizimura"] },
+    { numero: "01", zona: "Jardín Etnobotánico", grupo: "3J, 1M", responsables: ["Nancy Rocío Castillo López", "Shaira Guadalupe Rodríguez Rojas"] },
+    { numero: "02", zona: "Cítricos", grupo: "3D", responsables: ["Teresa de Jesús Hernández Munguía"] },
+    { numero: "03", zona: "Jardín Conservador", grupo: "1J", responsables: ["Martha Elena Cervantes Oseguera"] },
+    { numero: "04", zona: "Varias Especies", grupo: "5H", responsables: ["Eduardo Felipe Sánchez"] },
+    { numero: "05", zona: "Caladios y Lirios", grupo: "5J", responsables: ["Aldo Javier Rodríguez Juárez", "Lizbeth Jiménez García"] },
+    { numero: "06", zona: "Hierbas e Infusiones", grupo: "5G", responsables: ["Melina Yamileth Vicente Hernández", "Daniela Robles Hernández"] },
+    { numero: "07", zona: "Enredaderas", grupo: "5D", responsables: ["Yaner Aray de León Magariño", "Ana Isabel Hernández Jacobo"] },
+    { numero: "08", zona: "Jardín Tropical", grupo: "3C, 5C", responsables: ["Abraham Candelaria Cruz", "Jorge Juan Chiñas Márquez"] },
+    { numero: "09", zona: "Bugambilias", grupo: "3F, 5K", responsables: ["Angélica Rosaldo Martínez", "Katya Itzel Marín Aguilar"] },
+    { numero: "10", zona: "Orquídeas", grupo: "5E", responsables: ["Ana Martha Mares Cabra"] },
+    { numero: "11", zona: "Frutas y Verduras", grupo: "1B, 5B", responsables: ["José Manuel Aguirre Rodríguez", "Benjamín Aguirre Rodríguez"] },
+    { numero: "12", zona: "Hortalizas", grupo: "3H", responsables: ["María Eugenia Romay Castillo"] },
+    { numero: "13", zona: "Cactáceas y Suculentas", grupo: "1H", responsables: ["Michelle Guadalupe Portilla Guerrero"] },
+    { numero: "14", zona: "Plantas Aromáticas", grupo: "5F, 3K", responsables: ["Paula Luciana Hernández Juárez", "Andrea Hernández Martínez"] },
+    { numero: "15", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "16", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "17", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "18", zona: "Medicinales y Combustibles", grupo: "3I, 3B", responsables: ["María del Carmen Cortés Alvarado", "Martha Paxtián Díaz"] },
+    { numero: "19", zona: "Composta", grupo: "Todos", responsables: ["Todos"] },
+    { numero: "20", zona: "Rosas del Desierto", grupo: "1G", responsables: ["Esmeralda López Valdivieso"] },
+    { numero: "21", zona: "Polinizadores", grupo: "3A, 5I", responsables: ["Elvia Lizeth Hipólito Hernández", "Andrea García Rojas"] },
+    { numero: "22", zona: "Hortalizas", grupo: "1I", responsables: ["Ángeles Alavez Orozco"] },
+    { numero: "23", zona: "Espacio Lúdico", grupo: "1K", responsables: ["Crescencio Alejandro Bringas Rojas"] },
+    { numero: "24", zona: "Sin Asignar", grupo: "Sin Asignar", responsables: [] },
+    { numero: "25", zona: "Cuatro Estaciones", grupo: "1D, 5A", responsables: ["José Daniel Llanillo Navales", "Julio César Aquino Vásquez"] }
+];
+
+function formatearLote(item) {
+    let textoResponsable = "Sin Asignar";
+    if (Array.isArray(item.responsables)) {
+        textoResponsable = item.responsables.length > 0 ? item.responsables.join(", ") : "Sin Asignar";
+    } else if (typeof item.responsable === "string" && item.responsable.trim()) {
+        textoResponsable = item.responsable.trim();
+    }
+    return {
+        numero: String(item.numero),
+        zona: String(item.zona || "Sin Asignar"),
+        grupo: String(item.grupo || "Sin Asignar"),
+        responsable: textoResponsable
+    };
+}
+
+function obtenerLotesActuales() {
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados) && guardados.length > 0) {
+            return guardados.map(formatearLote);
+        }
+    } catch {}
+    return lotesPorDefecto.map(formatearLote);
+}
+
+function obtenerPendientesPorLote(numeroLote) {
+    try {
+        const tareas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        const ahora = Date.now();
+        return tareas.filter(t => t.lote === numeroLote && !t.completada && ahora < t.fechaLimite).length;
+    } catch {
+        return 0;
+    }
+}
+
+async function sincronizarDesdeServidor() {
+    try {
+        const resLotes = await fetch("/api/lotes");
+        if (resLotes.ok) {
+            const remotos = await resLotes.json();
+            if (Array.isArray(remotos) && remotos.length > 0) {
+                const mapa = new Map(obtenerLotesActuales().map(l => [l.numero, l]));
+                remotos.forEach(item => {
+                    if (item && item.numero !== undefined) {
+                        const norm = formatearLote(item);
+                        mapa.set(norm.numero, {
+                            numero: norm.numero,
+                            zona: norm.zona,
+                            grupo: norm.grupo,
+                            responsables: norm.responsable === "Sin Asignar" ? [] : norm.responsable.split(",").map(s => s.trim()).filter(Boolean)
+                        });
+                    }
+                });
+                const lista = Array.from(mapa.values()).sort((a, b) => Number(a.numero) - Number(b.numero));
+                localStorage.setItem(LOTES_STORAGE_KEY, JSON.stringify(lista));
+            }
+        }
+    } catch {}
+
+    try {
+        const resTareas = await fetch("/api/tareas");
+        if (resTareas.ok) {
+            const tareasRemotas = await resTareas.json();
+            if (Array.isArray(tareasRemotas) && tareasRemotas.length > 0) {
+                const locales = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                const idsLocales = new Set(locales.map(t => t.id).filter(Boolean));
+                const nuevas = tareasRemotas.filter(t => t && t.id && !idsLocales.has(t.id));
+                if (nuevas.length > 0) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify([...nuevas, ...locales]));
+                }
+            }
+        }
+    } catch {}
+}
+
+const mensajes = document.getElementById("chatMensajes");
+const inputChat = document.getElementById("preguntaChat");
+const btnEnviarChat = document.getElementById("enviarChat");
+const chatbot = document.getElementById("chatbot");
+const btnCerrarChat = document.getElementById("cerrarChat");
+const btnAbrirChat = document.getElementById("abrirChat");
+const btnAmpliarChat = document.getElementById("ampliarChat");
+
+let pantallaCompletaChat = false;
+
+function actualizarBotonPantallaCompleta() {
+    chatbot.classList.toggle("fullscreen", pantallaCompletaChat);
+    btnAmpliarChat.textContent = pantallaCompletaChat ? "🗗" : "⛶";
+    btnAmpliarChat.title = pantallaCompletaChat ? "Salir de pantalla completa" : "Pantalla completa";
+    btnAmpliarChat.setAttribute("aria-label", btnAmpliarChat.title);
+}
+
+function crearBloqueBienvenida() {
+    const saludo = document.createElement("div");
+    saludo.id = "mensajePresentacion";
+    saludo.className = "bot-msg";
+    saludo.textContent = "Hola! Bienvenido a botanicare.Tienes alguna duda? Yo la respondo!";
+
+    const quickBox = document.createElement("div");
+    quickBox.id = "preguntasRapidas";
+    quickBox.className = "preguntas-rapidas";
+
+    const sugerencias = [
+        { texto: "¿Cuántos lotes hay?", pregunta: "cuantos lotes hay?" },
+        { texto: "Lote 1", pregunta: "lote 1" },
+        { texto: "Encargado del lote 12", pregunta: "encargado del lote 12" }
+    ];
+
+    sugerencias.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-btn";
+        btn.dataset.pregunta = item.pregunta;
+        btn.textContent = item.texto;
+        btn.addEventListener("click", () => responderBot(item.pregunta));
+        quickBox.appendChild(btn);
+    });
+
+    mensajes.appendChild(saludo);
+    mensajes.appendChild(quickBox);
+}
+
+function reiniciarChatBox({ abrir = false } = {}) {
+    try {
+        sessionStorage.removeItem("botanicare_chat_historial");
+        localStorage.removeItem("botanicare_chat_historial");
+    } catch {}
+
+    mensajes.innerHTML = "";
+    inputChat.value = "";
+    pantallaCompletaChat = false;
+    actualizarBotonPantallaCompleta();
+    crearBloqueBienvenida();
+
+    if (abrir) {
+        chatbot.style.display = "flex";
+        btnAbrirChat.style.display = "none";
+        inputChat.focus();
+    } else {
+        chatbot.style.display = "none";
+        btnAbrirChat.style.display = "flex";
+    }
+}
+
+btnAmpliarChat.addEventListener("click", () => {
+    pantallaCompletaChat = !pantallaCompletaChat;
+    actualizarBotonPantallaCompleta();
+    mensajes.scrollTop = mensajes.scrollHeight;
+});
+
+function escaparHTML(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function agregarMensaje(texto, clase, esHTML = false) {
+    const div = document.createElement("div");
+    div.className = clase;
+    if (esHTML) {
+        div.innerHTML = texto;
+    } else {
+        div.textContent = texto;
+    }
+    mensajes.appendChild(div);
+    mensajes.scrollTop = mensajes.scrollHeight;
+}
+
+function buscarLoteEnCatalogo(textoNormalizado) {
+    const lotesActuales = obtenerLotesActuales();
+    const matchNumero = textoNormalizado.match(/\b(?:lote\s*)?0?(\d{1,2})\b/);
+    if (matchNumero) {
+        const numSinCeros = String(parseInt(matchNumero[1], 10));
+        const encontradoPorNum = lotesActuales.find(
+            l => String(parseInt(l.numero, 10)) === numSinCeros
+        );
+        if (encontradoPorNum) return encontradoPorNum;
+    }
+    return lotesActuales.find(l => textoNormalizado.includes(l.zona.toLowerCase()));
+}
+
+function responderBot(textoForzado) {
+    const pregunta = (typeof textoForzado === "string" ? textoForzado : inputChat.value).trim();
+    if (!pregunta) return;
+
+    agregarMensaje(pregunta, "user-msg", false);
+
+    const texto = pregunta
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    const lotesActuales = obtenerLotesActuales();
+    let respuesta = "No encontré información sobre esa consulta. Puedes preguntar \"¿cuántos lotes hay?\" o escribir \"lote 1\" (del 00 al 25).";
+
+    const preguntaCantidadLotes =
+        (texto.includes("cuantos") || texto.includes("numero de") || texto.includes("total")) &&
+        texto.includes("lote");
+
+    const loteEncontrado = buscarLoteEnCatalogo(texto);
+
+    if (preguntaCantidadLotes) {
+        const primerLote = lotesActuales[0]?.numero || "00";
+        const ultimoLote = lotesActuales[lotesActuales.length - 1]?.numero || "25";
+        respuesta = `🌿 Actualmente hay <b>${lotesActuales.length} lotes</b> registrados (del lote <b>${escaparHTML(primerLote)}</b> al lote <b>${escaparHTML(ultimoLote)}</b>).`;
+    } else if (loteEncontrado) {
+        const pendientes = obtenerPendientesPorLote(loteEncontrado.numero);
+
+        if (
+            texto.includes("encargado") ||
+            texto.includes("responsable") ||
+            texto.includes("maestro") ||
+            texto.includes("profesor")
+        ) {
+            respuesta = `👨‍🏫 Responsable del lote ${escaparHTML(loteEncontrado.numero)} (${escaparHTML(loteEncontrado.zona)}):<br><b>${escaparHTML(loteEncontrado.responsable)}</b>`;
+        } else if (texto.includes("grupo")) {
+            respuesta = `👥 Grupo del lote ${escaparHTML(loteEncontrado.numero)} (${escaparHTML(loteEncontrado.zona)}):<br><b>${escaparHTML(loteEncontrado.grupo)}</b>`;
+        } else {
+            respuesta = `
+                🌿 <b>Lote ${escaparHTML(loteEncontrado.numero)}</b><br>
+                <b>Zona:</b> ${escaparHTML(loteEncontrado.zona)}<br>
+                <b>Grupo asignado:</b> ${escaparHTML(loteEncontrado.grupo)}<br>
+                <b>Responsable / Docentes:</b> ${escaparHTML(loteEncontrado.responsable)}<br>
+                <b>Tareas pendientes:</b> ${pendientes}
+            `;
+        }
+    }
+
+    setTimeout(() => {
+        agregarMensaje(respuesta, "bot-msg", true);
+    }, 300);
+
+    if (typeof textoForzado !== "string") {
+        inputChat.value = "";
+    }
+}
+
+btnEnviarChat.addEventListener("click", () => responderBot());
+
+inputChat.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        responderBot();
+    }
+});
+
+btnCerrarChat.addEventListener("click", () => {
+    reiniciarChatBox({ abrir: false });
+});
+
+btnAbrirChat.addEventListener("click", () => {
+    reiniciarChatBox({ abrir: true });
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+    actualizarEstadoUI();
+    reiniciarChatBox({ abrir: false });
+});
+
+window.addEventListener("pageshow", () => {
+    actualizarEstadoUI();
+    reiniciarChatBox({ abrir: false });
+});
+
+sincronizarDesdeServidor();
+</script>
+
+</body>
+</html>

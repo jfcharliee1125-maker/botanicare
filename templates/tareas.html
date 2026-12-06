@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BotaniCare - Tareas</title>
+
+<style>
+:root {
+    --verde-profundo: #1f4e23;
+    --verde-esmeralda: #2e7d32;
+    --verde-suave-1: #93e382;
+    --verde-suave-2: #6ec95b;
+    --panel-inicio: #f6fbf4;
+    --panel-fin: #d8efd2;
+    --rosa-kawaii: #ffe6f0;
+    --borde-kawaii: #e89ab8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(165deg, var(--panel-inicio) 0%, #e7f6e3 55%, var(--panel-fin) 100%);
+    color: var(--verde-profundo);
+    padding: 24px;
+}
+
+.wrapper {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nav-pill {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(46, 125, 50, 0.35);
+    background: linear-gradient(135deg, var(--verde-suave-1), var(--verde-suave-2));
+    color: #163612;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.lote-selector {
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--verde-esmeralda);
+    background: #ffffff;
+    color: var(--verde-profundo);
+    font-weight: 700;
+}
+
+.banner {
+    background: linear-gradient(135deg, #ffffff 0%, var(--rosa-kawaii) 55%, #ecfaea 100%);
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 30px;
+    padding: 22px 26px;
+    text-align: center;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 24px rgba(31, 78, 35, 0.12);
+}
+
+.banner h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+}
+
+.banner p {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #355e38;
+}
+
+.tareas-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tarea-card {
+    background: #ffffff;
+    border: 3px solid var(--verde-esmeralda);
+    border-radius: 24px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr auto;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 20px rgba(31, 78, 35, 0.1);
+}
+
+.alumno-nombre {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.tarea-texto {
+    margin-top: 4px;
+    color: #2f5432;
+    font-size: 0.98rem;
+}
+
+.reloj-box {
+    text-align: center;
+    background: #f3faf1;
+    border: 2px solid rgba(46, 125, 50, 0.25);
+    border-radius: 18px;
+    padding: 10px 14px;
+}
+
+.reloj-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #456b48;
+    text-transform: uppercase;
+}
+
+.reloj-tiempo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--verde-profundo);
+    margin-top: 2px;
+}
+
+.estado-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.estado-tag {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.estado-incompleta {
+    background: #fff3cd;
+    color: #7a5600;
+    border: 1.5px solid #e0b84c;
+}
+
+.estado-vencida {
+    background: #ffd6de;
+    color: #8b152b;
+    border: 1.5px solid #e06c82;
+}
+
+.accion-completa-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.evidencia-cuadrado {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2px dashed var(--verde-esmeralda);
+    background: #f4fbf2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    overflow: hidden;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--verde-profundo);
+}
+
+.evidencia-cuadrado img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-completar {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #68c447, #2e7d32);
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-completar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 780px) {
+    .tarea-card {
+        grid-template-columns: 1fr;
+    }
+    .estado-area {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+    <div class="top-nav">
+        <div class="nav-group">
+            <a class="nav-pill" href="{{ url_for('inicio') }}">← Inicio</a>
+            <a class="nav-pill" href="{{ url_for('vista_lotes') }}">← Lotes</a>
+        </div>
+        <select id="cambioLote" class="lote-selector" aria-label="Seleccionar lote"></select>
+    </div>
+
+    <header class="banner">
+        <h1 id="tituloLote">Tareas asignadas 🌿</h1>
+        <p id="subtituloZona">Consulta tus tareas pendientes · Para ver todos los lotes entra a Lotes</p>
+    </header>
+
+    <main id="contenedorTareas" class="tareas-container"></main>
+</div>
+
+<script>
+const STORAGE_KEY = "botanicare_tareas_v1";
+const SESION_KEY = "botanicare_sesion_v1";
+const RUTA_TAREAS = "{{ url_for('vista_tareas') }}";
+
+const zonasLotes = {
+    "00": "Rosas", "01": "Jardín Etnobotánico", "02": "Cítricos", "03": "Jardín Conservador",
+    "04": "Varias Especies", "05": "Caladios y Lirios", "06": "Hierbas e Infusiones", "07": "Enredaderas",
+    "08": "Jardín Tropical", "09": "Bugambilias", "10": "Orquídeas", "11": "Frutas y Verduras",
+    "12": "Hortalizas", "13": "Cactáceas y Suculentas", "14": "Plantas Aromáticas", "15": "Sin Asignar",
+    "16": "Sin Asignar", "17": "Sin Asignar", "18": "Medicinales y Combustibles", "19": "Composta",
+    "20": "Rosas del Desierto", "21": "Polinizadores", "22": "Hortalizas", "23": "Espacio Lúdico",
+    "24": "Sin Asignar", "25": "Cuatro Estaciones"
+};
+
+const params = new URLSearchParams(window.location.search);
+const loteParam = params.get("lote");
+let loteActual = (loteParam && zonasLotes[loteParam]) ? loteParam : "";
+
+const sesion = JSON.parse(localStorage.getItem(SESION_KEY) || "null");
+const alumnoActivo = (sesion && sesion.rol === "alumno") ? sesion : null;
+
+const selector = document.getElementById("cambioLote");
+const optVacio = document.createElement("option");
+optVacio.value = "";
+optVacio.textContent = "Elige un lote...";
+if (!loteActual) optVacio.selected = true;
+selector.appendChild(optVacio);
+
+Object.keys(zonasLotes)
+    .sort((a, b) => Number(a) - Number(b))
+    .forEach(num => {
+        const opt = document.createElement("option");
+        opt.value = num;
+        opt.textContent = `Lote ${num} (${zonasLotes[num]})`;
+        if (num === loteActual) opt.selected = true;
+        selector.appendChild(opt);
+    });
+
+selector.addEventListener("change", (e) => {
+    const val = e.target.value;
+    window.location.href = val ? `${RUTA_TAREAS}?lote=${encodeURIComponent(val)}` : RUTA_TAREAS;
+});
+
+if (loteActual) {
+    document.getElementById("tituloLote").textContent = `Lote ${loteActual} 🌸`;
+    document.getElementById("subtituloZona").textContent = `Zona: "${zonasLotes[loteActual]}" · Límite por tarea: 6:00 horas · Evidencia obligatoria`;
+} else if (alumnoActivo) {
+    document.getElementById("tituloLote").textContent = `Tareas de ${alumnoActivo.nombre} 🌸`;
+    document.getElementById("subtituloZona").textContent = `Para explorar todos los lotes y zonas ve a la página de Lotes`;
+} else {
+    document.getElementById("tituloLote").textContent = `Tareas asignadas 🌸`;
+    document.getElementById("subtituloZona").textContent = `Si quieres ver todas las tareas por lote, ve a la página de Lotes`;
+}
+
+const fotosTemporales = {};
+
+function escaparHtml(texto) {
+    return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function obtenerTareas() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function guardarTareas(tareas) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tareas));
+}
+
+async function sincronizarTareasDesdeServidor() {
+    try {
+        const res = await fetch("/api/tareas");
+        if (!res.ok) return;
+        const remotas = await res.json();
+        if (!Array.isArray(remotas) || remotas.length === 0) return;
+
+        const locales = obtenerTareas();
+        const idsLocales = new Set(locales.map(t => t.id).filter(Boolean));
+        const nuevas = remotas
+            .filter(t => t && t.id && !idsLocales.has(t.id))
+            .map(t => ({ ...t, mongoId: t._id }));
+
+        if (nuevas.length > 0) {
+            guardarTareas([...nuevas, ...locales]);
+            renderTareas();
+        }
+    } catch {
+        // Mantiene respaldo local
+    }
+}
+
+async function notificarTareaCompletada(tarea) {
+    try {
+        await fetch("/api/tareas", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(tarea)
+        });
+    } catch {
+        // Respaldo local ya guardado
+    }
+}
+
+function formatearReloj(ms) {
+    const seg = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(seg / 3600)).padStart(2, "0");
+    const m = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
+    const s = String(seg % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+}
+
+function seleccionarFoto(idTarea) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = () => {
+        const archivo = input.files[0];
+        if (!archivo) return;
+        const lector = new FileReader();
+        lector.onload = () => {
+            fotosTemporales[idTarea] = lector.result;
+            renderTareas();
+        };
+        lector.readAsDataURL(archivo);
+    };
+    input.click();
+}
+
+function marcarCompleta(id) {
+    const ahora = Date.now();
+    const foto = fotosTemporales[id];
+    if (!foto) {
+        alert("Debes agregar una foto de evidencia en el cuadrado antes de marcar la tarea como completa.");
+        return;
+    }
+
+    let tareaCompletada = null;
+    const tareas = obtenerTareas();
+    const actualizada = tareas.map(t => {
+        if (t.id === id && ahora < t.fechaLimite) {
+            tareaCompletada = { ...t, completada: true, evidenciaFoto: foto };
+            return tareaCompletada;
+        }
+        return t;
+    });
+
+    guardarTareas(actualizada);
+    delete fotosTemporales[id];
+    if (tareaCompletada) {
+        notificarTareaCompletada(tareaCompletada);
+    }
+    renderTareas();
+}
+
+function perteneceAlAlumno(tarea, alumno) {
+    if (!alumno) return false;
+    const nombreAlumno = (alumno.nombre || "").trim().toLowerCase();
+    const controlAlumno = (alumno.numero_control || "").trim().toLowerCase();
+    const campoAlumnoTarea = (tarea.alumno || "").trim().toLowerCase();
+    const campoNombreTarea = (tarea.alumnoNombre || "").trim().toLowerCase();
+    const campoControlTarea = (tarea.numero_control || "").trim().toLowerCase();
+
+    if (controlAlumno && campoControlTarea && controlAlumno === campoControlTarea) return true;
+    if (nombreAlumno && (campoNombreTarea === nombreAlumno || campoAlumnoTarea.includes(nombreAlumno))) return true;
+    return false;
+}
+
+function renderTareas() {
+    const ahora = Date.now();
+    const todasActivas = obtenerTareas().filter(t => !t.completada && !t.incidenciaMarcada);
+
+    let filtradas = [];
+    if (loteActual) {
+        filtradas = todasActivas.filter(t => t.lote === loteActual);
+    } else if (alumnoActivo) {
+        filtradas = todasActivas.filter(t => perteneceAlAlumno(t, alumnoActivo));
+    }
+
+    const cont = document.getElementById("contenedorTareas");
+
+    if (filtradas.length === 0) {
+        cont.innerHTML = `<div class="tarea-card" style="grid-template-columns:1fr; text-align:center;">
+            <p class="alumno-nombre">No hay tareas 🌿</p>
+        </div>`;
+        return;
+    }
+
+    cont.innerHTML = "";
+    filtradas.forEach(t => {
+        const restante = Math.max(0, t.fechaLimite - ahora);
+        const vencida = ahora >= t.fechaLimite;
+        const fotoActual = fotosTemporales[t.id];
+        const tieneEvidencia = Boolean(fotoActual);
+
+        let estadoTexto = "Incompleta";
+        let estadoClase = "estado-incompleta";
+        if (vencida) {
+            estadoTexto = "Tiempo agotado";
+            estadoClase = "estado-vencida";
+        }
+
+        const contenidoCuadrado = fotoActual
+            ? `<img src="${escaparHtml(fotoActual)}" alt="Evidencia">`
+            : `+`;
+
+        const bloquearBoton = vencida || !tieneEvidencia;
+
+        const card = document.createElement("article");
+        card.className = "tarea-card";
+        card.innerHTML = `
+            <div>
+                <div class="alumno-nombre">Lote ${escaparHtml(t.lote)} (${escaparHtml(zonasLotes[t.lote] || "")}) · Alumno: ${escaparHtml(t.alumno)}</div>
+                <div class="tarea-texto">Tarea: ${escaparHtml(t.descripcion)}</div>
+            </div>
+            <div class="reloj-box">
+                <div class="reloj-label">Tiempo límite (6:00 h)</div>
+                <div class="reloj-tiempo">${formatearReloj(restante)}</div>
+            </div>
+            <div class="estado-area">
+                <span class="estado-tag ${estadoClase}">${estadoTexto}</span>
+                <div class="accion-completa-row">
+                    <div class="evidencia-cuadrado" title="Agregar foto de evidencia (obligatoria)"
+                        onclick="${vencida ? "" : `seleccionarFoto('${escaparHtml(t.id)}')`}">
+                        ${contenidoCuadrado}
+                    </div>
+                    <button class="btn-completar" type="button"
+                        ${bloquearBoton ? "disabled" : ""}
+                        onclick="marcarCompleta('${escaparHtml(t.id)}')">
+                        Marcar completa
+                    </button>
+                </div>
+            </div>
+        `;
+        cont.appendChild(card);
+    });
+}
+
+renderTareas();
+sincronizarTareasDesdeServidor();
+setInterval(renderTareas, 1000);
+</script>
+</body>
+</html>
