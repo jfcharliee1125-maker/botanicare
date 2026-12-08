@@ -414,6 +414,11 @@ body {
                     <select id="selectLote" required></select>
                 </div>
 
+                <div id="campoGrupoMultiple" class="field" style="display: none;">
+                    <label for="selectGrupo">Grupo del lote</label>
+                    <select id="selectGrupo"></select>
+                </div>
+
                 <div class="field">
                     <label for="inputAlumno">Alumno asignado</label>
                     <div class="random-row">
@@ -439,8 +444,8 @@ body {
     </div>
 
     <div class="panels-stack">
-        <section class="card-box">
-            <h2>Lista de alumnos · Grupo 5°C (Registrado / No registrado)</h2>
+        <section id="seccionLista5C" class="card-box" style="display: none;">
+            <h2>Lista de alumnos · Grupo 5°C (Lote 08)</h2>
             <div class="lista-header-bar">
                 <input id="buscarAlumno5C" class="lista-search" type="text" placeholder="Buscar por número o nombre...">
                 <div id="resumen5C" class="lista-resumen">Registrados: 0 / 40</div>
@@ -485,46 +490,46 @@ const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
 const RUTA_INICIO = "./index.html";
 
 const LISTA_5C = [
-    { no: 1, nombre: "ALFARO CRUZ DALIA TERESA" },
-    { no: 2, nombre: "BARRIENTOS VALDIVIESO DIEGO" },
-    { no: 3, nombre: "CORDOVA HERNANDEZ FERGIE" },
-    { no: 4, nombre: "CRUZ MANUEL CARLOS URIEL" },
-    { no: 5, nombre: "CRUZ NICOLAS KAREN" },
-    { no: 6, nombre: "DOMINGUEZ ESCOBAR HAROLD" },
-    { no: 7, nombre: "FERNANDEZ GRACIA RAMSES" },
-    { no: 8, nombre: "FERNANDEZ SALINAS ELIDETH" },
-    { no: 9, nombre: "FLORES SOSA DYLAN YARIK" },
-    { no: 10, nombre: "FUENTES GALINDO XIMENA NICOLE" },
-    { no: 11, nombre: "GREGORIO HERNANDEZ LUZ MARGARITA" },
-    { no: 12, nombre: "HERNANDEZ JAUREGI RAMSES" },
-    { no: 13, nombre: "HERNANDEZ CABRERA TABATA NAHOMI" },
-    { no: 14, nombre: "JIMENEZ FOGLIA CARLOS" },
-    { no: 15, nombre: "KIM RUIZ HARRISON" },
-    { no: 16, nombre: "LEMARROY CORTES ENRIQUE" },
-    { no: 17, nombre: "LOPEZ SANTIAGO MARIA FERNANDA" },
-    { no: 18, nombre: "LUNA BENITEZ JONATHAN DANIEL" },
-    { no: 19, nombre: "MARCIAL MISS JOSE URIEL" },
-    { no: 20, nombre: "MARQUEZ ARGUELLES KEELY" },
-    { no: 21, nombre: "MARQUEZ REYES BRIANDA" },
-    { no: 22, nombre: "MARTIN MARTINEZ BECKHAM" },
-    { no: 23, nombre: "MARTINEZ MANUEL FERNANDA" },
-    { no: 24, nombre: "MATUS MATUS VANIA" },
-    { no: 25, nombre: "MERCADO GEOGGIADIS YOSIF" },
-    { no: 26, nombre: "MORALES PEREZ ANA LILIA" },
-    { no: 27, nombre: "OLIVARES GIRON JUAN" },
-    { no: 28, nombre: "PEREZ SAMITE ALEN" },
-    { no: 29, nombre: "PEREZ LOPEZ CESAR" },
-    { no: 30, nombre: "RAMIREZ MARTINEZ TOMAS" },
-    { no: 31, nombre: "RAMOS MORALES LEE ANGEL" },
-    { no: 32, nombre: "RASGADO JARA ESTEBAN" },
-    { no: 33, nombre: "RODRIGUEZ TOLEDO RICARDO GAEL" },
-    { no: 34, nombre: "ROJAS REYES JESHUA RAYMUNDO" },
-    { no: 35, nombre: "ROSAS OLIVERA IRIS VICTORIA" },
-    { no: 36, nombre: "SANCHEZ RAMIREZ ZAID" },
-    { no: 37, nombre: "SANTOS TREVIÑO MIGUEL SALVADOR" },
-    { no: 38, nombre: "TORRES MORALES ANGEL DANIEL" },
-    { no: 39, nombre: "TRINIDAD RODRIGUEZ CARLOS" },
-    { no: 40, nombre: "VASQUEZ LINARES SUSANA" }
+    { no: 1, nombre: "Alfaro Cruz Dalia Teresa" },
+    { no: 2, nombre: "Barrientos Valdivieso Diego" },
+    { no: 3, nombre: "Cordova Hernandez Fergie" },
+    { no: 4, nombre: "Cruz Manuel Carlos Uriel" },
+    { no: 5, nombre: "Cruz Nicolas Karen" },
+    { no: 6, nombre: "Dominguez Escobar Harold" },
+    { no: 7, nombre: "Fernandez Gracia Ramses" },
+    { no: 8, nombre: "Fernandez Salinas Elideth" },
+    { no: 9, nombre: "Flores Sosa Dylan Yarik" },
+    { no: 10, nombre: "Fuentes Galindo Ximena Nicole" },
+    { no: 11, nombre: "Gregorio Hernandez Luz Margarita" },
+    { no: 12, nombre: "Hernandez Jauregi Ramses" },
+    { no: 13, nombre: "Hernandez Cabrera Tabata Nahomi" },
+    { no: 14, nombre: "Jimenez Foglia Carlos" },
+    { no: 15, nombre: "Kim Ruiz Harrison" },
+    { no: 16, nombre: "Lemarroy Cortes Enrique" },
+    { no: 17, nombre: "Lopez Santiago Maria Fernanda" },
+    { no: 18, nombre: "Luna Benitez Jonathan Daniel" },
+    { no: 19, nombre: "Marcial Miss Jose Uriel" },
+    { no: 20, nombre: "Marquez Arguelles Keely" },
+    { no: 21, nombre: "Marquez Reyes Brianda" },
+    { no: 22, nombre: "Martin Martinez Beckham" },
+    { no: 23, nombre: "Martinez Manuel Fernanda" },
+    { no: 24, nombre: "Matus Matus Vania" },
+    { no: 25, nombre: "Mercado Geoggiadis Yosif" },
+    { no: 26, nombre: "Morales Perez Ana Lilia" },
+    { no: 27, nombre: "Olivares Giron Juan" },
+    { no: 28, nombre: "Perez Samite Alen" },
+    { no: 29, nombre: "Perez Lopez Cesar" },
+    { no: 30, nombre: "Ramirez Martinez Tomas" },
+    { no: 31, nombre: "Ramos Morales Lee Angel" },
+    { no: 32, nombre: "Rasgado Jara Esteban" },
+    { no: 33, nombre: "Rodriguez Toledo Ricardo Gael" },
+    { no: 34, nombre: "Rojas Reyes Jeshua Raymundo" },
+    { no: 35, nombre: "Rosas Olivera Iris Victoria" },
+    { no: 36, nombre: "Sanchez Ramirez Zaid" },
+    { no: 37, nombre: "Santos Treviño Miguel Salvador" },
+    { no: 38, nombre: "Torres Morales Angel Daniel" },
+    { no: 39, nombre: "Trinidad Rodriguez Carlos" },
+    { no: 40, nombre: "Vasquez Linares Susana" }
 ];
 
 function claveNombre(str) {
@@ -532,6 +537,13 @@ function claveNombre(str) {
         .trim()
         .replace(/\s+/g, " ")
         .toLocaleLowerCase("es");
+}
+
+function esNombreValido(str) {
+    const limpio = String(str || "").trim().replace(/\s+/g, " ");
+    if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(limpio)) return false;
+    const partes = limpio.split(" ").filter(Boolean);
+    return partes.length >= 3 && partes.every(p => p.length >= 2);
 }
 
 const sesion = JSON.parse(localStorage.getItem("botanicare_sesion_v1") || "null");
@@ -601,10 +613,11 @@ const infoLotes = {
 };
 
 const selectLote = document.getElementById("selectLote");
+const campoGrupoMultiple = document.getElementById("campoGrupoMultiple");
+const selectGrupo = document.getElementById("selectGrupo");
 const inputAlumno = document.getElementById("inputAlumno");
 const infoCandidatos = document.getElementById("infoCandidatos");
-const selectSemestre = document.getElementById("selectSemestre");
-const selectGrupo = document.getElementById("selectGrupo"); 
+const seccionLista5C = document.getElementById("seccionLista5C");
 
 Object.keys(infoLotes)
     .sort((a, b) => Number(a) - Number(b))
@@ -640,14 +653,41 @@ function escaparHtml(texto) {
         .replace(/"/g, "&quot;");
 }
 
+function actualizarVisibilidadLista5C() {
+    if (!seccionLista5C) return;
+    seccionLista5C.style.display = selectLote.value === "08" ? "block" : "none";
+}
+
+function actualizarSelectorGrupoLote() {
+    const grupos = infoLotes[selectLote.value]?.grupos || [];
+    const tieneVariosGrupos = grupos.length >= 2 && !grupos.includes("TODOS");
+
+    if (tieneVariosGrupos) {
+        campoGrupoMultiple.style.display = "block";
+        selectGrupo.innerHTML = "";
+        grupos.forEach(g => {
+            const opt = document.createElement("option");
+            opt.value = g.toUpperCase();
+            opt.textContent = `Grupo ${g.toUpperCase()}`;
+            selectGrupo.appendChild(opt);
+        });
+    } else {
+        campoGrupoMultiple.style.display = "none";
+        selectGrupo.innerHTML = "";
+    }
+}
+
 function renderLista5C(filtro = "") {
     const tbody = document.getElementById("lista5CBody");
     if (!tbody) return;
 
     const q = claveNombre(filtro);
-    const mapaRegistrados = new Map(
-        alumnosCache.map(item => [claveNombre(item.nombre), item])
-    );
+    const mapaRegistrados = new Map();
+    alumnosCache.forEach(item => {
+        if (esNombreValido(item?.nombre)) {
+            mapaRegistrados.set(claveNombre(item.nombre), item);
+        }
+    });
 
     const registrados5C = LISTA_5C.filter(al => mapaRegistrados.has(claveNombre(al.nombre))).length;
     document.getElementById("resumen5C").textContent = `Registrados: ${registrados5C} / ${LISTA_5C.length}`;
@@ -699,9 +739,8 @@ document.getElementById("buscarAlumno5C").addEventListener("input", (e) => {
 });
 
 function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "") {
-
-    const gruposLote = (infoLotes[numLote]?.grupos || [])
-        .map(g => g.toUpperCase().replace(/\s+/g, ""));
+    const gruposLote = (infoLotes[numLote]?.grupos || []).map(g => g.toUpperCase().replace(/\s+/g, ""));
+    if (gruposLote.length === 0) return [];
 
     let pool = gruposLote.includes("TODOS")
         ? alumnosCache
@@ -710,22 +749,11 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
             return gruposLote.includes(combinado) || gruposLote.includes(simple);
         });
 
-    const semestreSeleccionado = selectSemestre.value;
-    const grupoSeleccionado = selectGrupo.value.toUpperCase();
-
-    if (semestreSeleccionado) {
-        pool = pool.filter(
-            a => String(a.semestre).trim() === semestreSeleccionado
-        );
-    }
-
-    if (grupoSeleccionado) {
+    if (gruposLote.length >= 2 && !gruposLote.includes("TODOS") && selectGrupo.value) {
+        const grupoElegido = selectGrupo.value.toUpperCase().replace(/\s+/g, "");
         pool = pool.filter(a => {
-            const grupoAlumno = String(a.grupo || "")
-                .toUpperCase()
-                .replace(/\s+/g, "");
-
-            return grupoAlumno.endsWith(grupoSeleccionado);
+            const { combinado, simple } = normalizarGrupoAlumno(a);
+            return combinado === grupoElegido || simple === grupoElegido;
         });
     }
 
@@ -734,32 +762,24 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
             (excluirControl ? String(a.numero_control) !== String(excluirControl) : true) &&
             (excluirNombre ? claveNombre(a.nombre) !== claveNombre(excluirNombre) : true)
         );
-
-        if (sinRepetir.length > 0) {
-            return sinRepetir;
-        }
+        if (sinRepetir.length > 0) return sinRepetir;
     }
-
     return pool;
 }
 
-selectSemestre.addEventListener("change", actualizarInfoCandidatos);
-selectGrupo.addEventListener("change", actualizarInfoCandidatos);
-
-
 function actualizarInfoCandidatos() {
-
     const num = selectLote.value;
     const grupos = infoLotes[num]?.grupos || [];
-
     const candidatos = obtenerCandidatosLote(num);
-
-    const semestre = selectSemestre.value || "Todos";
-    const grupo = selectGrupo.value || "Todos";
-
-    infoCandidatos.textContent =
-        `Semestre: ${semestre} | Grupo: ${grupo} | Alumnos disponibles: ${candidatos.length}`;
+    const textoGrupos = grupos.length ? grupos.join(", ") : "Sin grupo asignado";
+    infoCandidatos.textContent = `Grupos del lote: ${textoGrupos} · Alumnos registrados en "alu": ${candidatos.length}`;
 }
+
+selectGrupo.addEventListener("change", () => {
+    candidatoSeleccionado = null;
+    actualizarInfoCandidatos();
+});
+
 document.getElementById("btnAzar").addEventListener("click", () => {
     const candidatos = obtenerCandidatosLote(selectLote.value);
     if (candidatos.length === 0) {
@@ -774,6 +794,8 @@ document.getElementById("btnAzar").addEventListener("click", () => {
 
 selectLote.addEventListener("change", () => {
     candidatoSeleccionado = null;
+    actualizarSelectorGrupoLote();
+    actualizarVisibilidadLista5C();
     actualizarInfoCandidatos();
 });
 
@@ -857,9 +879,9 @@ function obtenerDatosAlumnoCompletos(tarea) {
     const grupo = tarea.grupo || encontrado.grupo || "—";
     let semestre = tarea.semestre || encontrado.semestre || "";
     if (!semestre && grupo !== "—") {
-     const primerChar = grupo.trim().charAt(0);
-      if (["1", "2", "3", "4", "5", "6"].includes(primerChar)) {
-           semestre = `${primerChar}°`;
+        const primerChar = grupo.trim().charAt(0);
+        if (["1", "2", "3", "4", "5", "6"].includes(primerChar)) {
+            semestre = `${primerChar}°`;
         }
     }
 
@@ -1140,6 +1162,10 @@ document.getElementById("formTarea").addEventListener("submit", (e) => {
     const descripcion = document.getElementById("inputDescripcion").value.trim();
     if (!alumnoTexto || !descripcion) return;
 
+    const grupos = infoLotes[lote]?.grupos || [];
+    const grupoAsignado = candidatoSeleccionado?.grupo
+        || ((grupos.length >= 2 && !grupos.includes("TODOS")) ? selectGrupo.value : (grupos[0] || ""));
+
     const ahora = Date.now();
     const tareas = obtenerTareas();
     const nuevaTarea = {
@@ -1148,7 +1174,7 @@ document.getElementById("formTarea").addEventListener("submit", (e) => {
         alumno: alumnoTexto,
         alumnoNombre: candidatoSeleccionado ? candidatoSeleccionado.nombre : alumnoTexto,
         numero_control: candidatoSeleccionado ? candidatoSeleccionado.numero_control : "",
-        grupo: candidatoSeleccionado ? (candidatoSeleccionado.grupo || "") : "",
+        grupo: grupoAsignado,
         semestre: candidatoSeleccionado ? (candidatoSeleccionado.semestre || "") : "",
         especialidad: candidatoSeleccionado ? (candidatoSeleccionado.especialidad || "") : "",
         descripcion,
@@ -1163,10 +1189,14 @@ document.getElementById("formTarea").addEventListener("submit", (e) => {
     guardarTareaEnServidor(nuevaTarea);
     candidatoSeleccionado = null;
     e.target.reset();
+    actualizarSelectorGrupoLote();
+    actualizarVisibilidadLista5C();
     actualizarInfoCandidatos();
     renderDocente();
 });
 
+actualizarSelectorGrupoLote();
+actualizarVisibilidadLista5C();
 cargarAlumnosDeBD();
 refrescarEstadoHorario();
 renderDocente();
