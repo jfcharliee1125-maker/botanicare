@@ -344,6 +344,17 @@ body {
     color: var(--verde-profundo);
 }
 
+.aviso-sin-lista {
+    background: #fff8e7;
+    border: 1.5px solid #e6c26b;
+    color: #6d4c00;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+}
+
 .estado-registrado {
     display: inline-block;
     padding: 4px 11px;
@@ -415,7 +426,7 @@ body {
                 </div>
 
                 <div id="campoGrupoMultiple" class="field" style="display: none;">
-                    <label for="selectGrupo">Grupo del lote</label>
+                    <label for="selectGrupo">Grupo asignado al lote</label>
                     <select id="selectGrupo"></select>
                 </div>
 
@@ -444,13 +455,14 @@ body {
     </div>
 
     <div class="panels-stack">
-        <section id="seccionLista5C" class="card-box" style="display: none;">
-            <h2>Lista de alumnos · Grupo 5°C (Lote 08)</h2>
+        <section id="seccionListaGrupo" class="card-box" style="display: none;">
+            <h2 id="tituloListaGrupo">Lista de alumnos · Grupo 5°C (Lote 08)</h2>
             <div class="lista-header-bar">
                 <input id="buscarAlumno5C" class="lista-search" type="text" placeholder="Buscar por número o nombre...">
                 <div id="resumen5C" class="lista-resumen">Registrados: 0 / 40</div>
             </div>
-            <div class="table-wrap">
+            <div id="avisoSinLista" class="aviso-sin-lista" style="display: none;"></div>
+            <div id="contenedorTablaGrupo" class="table-wrap">
                 <table class="registro-table">
                     <thead>
                         <tr>
@@ -486,6 +498,7 @@ body {
 const STORAGE_KEY = "botanicare_tareas_v1";
 const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
 const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
+const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
 const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
 const RUTA_INICIO = "./index.html";
 
@@ -583,7 +596,7 @@ function refrescarEstadoHorario() {
     }
 }
 
-const infoLotes = {
+const infoLotesBase = {
     "00": { zona: "Rosas", grupos: ["1A"] },
     "01": { zona: "Jardín Etnobotánico", grupos: ["3J", "1M"] },
     "02": { zona: "Cítricos", grupos: ["3D"] },
@@ -612,12 +625,47 @@ const infoLotes = {
     "25": { zona: "Cuatro Estaciones", grupos: ["1D", "5A"] }
 };
 
+function parsearGruposTexto(grupoStr) {
+    const limpio = String(grupoStr || "").trim();
+    if (!limpio || limpio.toLowerCase() === "sin asignar") return [];
+    if (limpio.toUpperCase() === "TODOS") return ["TODOS"];
+    return limpio
+        .split(",")
+        .map(g => g.trim().toUpperCase())
+        .filter(Boolean);
+}
+
+function obtenerCatalogoLotes() {
+    const catalogo = JSON.parse(JSON.stringify(infoLotesBase));
+    try {
+        const guardados = JSON.parse(localStorage.getItem(LOTES_STORAGE_KEY) || "null");
+        if (Array.isArray(guardados)) {
+            guardados.forEach(item => {
+                if (item && item.numero !== undefined) {
+                    const num = String(item.numero).padStart(2, "0");
+                    const prev = catalogo[num] || { zona: "Sin Asignar", grupos: [] };
+                    catalogo[num] = {
+                        zona: item.zona || prev.zona,
+                        grupos: parsearGruposTexto(item.grupo)
+                    };
+                }
+            });
+        }
+    } catch {}
+    return catalogo;
+}
+
 const selectLote = document.getElementById("selectLote");
 const campoGrupoMultiple = document.getElementById("campoGrupoMultiple");
 const selectGrupo = document.getElementById("selectGrupo");
 const inputAlumno = document.getElementById("inputAlumno");
 const infoCandidatos = document.getElementById("infoCandidatos");
-const seccionLista5C = document.getElementById("seccionLista5C");
+const seccionListaGrupo = document.getElementById("seccionListaGrupo");
+const tituloListaGrupo = document.getElementById("tituloListaGrupo");
+const avisoSinLista = document.getElementById("avisoSinLista");
+const contenedorTablaGrupo = document.getElementById("contenedorTablaGrupo");
+
+let infoLotes = obtenerCatalogoLotes();
 
 Object.keys(infoLotes)
     .sort((a, b) => Number(a) - Number(b))
@@ -653,12 +701,46 @@ function escaparHtml(texto) {
         .replace(/"/g, "&quot;");
 }
 
-function actualizarVisibilidadLista5C() {
-    if (!seccionLista5C) return;
-    seccionLista5C.style.display = selectLote.value === "08" ? "block" : "none";
+function obtenerGrupoActivoParaLote(numLote) {
+    const grupos = infoLotes[numLote]?.grupos || [];
+    if (grupos.length === 0) return "";
+    if (grupos.includes("TODOS")) return "TODOS";
+    if (grupos.length >= 2) return (selectGrupo.value || grupos[0] || "").toUpperCase();
+    return grupos[0].toUpperCase();
+}
+
+function actualizarVisibilidadListaGrupo(filtro = "") {
+    if (!seccionListaGrupo) return;
+    infoLotes = obtenerCatalogoLotes();
+    const numLote = selectLote.value;
+    const grupos = infoLotes[numLote]?.grupos || [];
+
+    if (grupos.length === 0) {
+        seccionListaGrupo.style.display = "none";
+        return;
+    }
+
+    const grupoActivo = obtenerGrupoActivoParaLote(numLote);
+    seccionListaGrupo.style.display = "block";
+    tituloListaGrupo.textContent = `Lista de alumnos · Grupo ${grupoActivo} (Lote ${numLote})`;
+
+    if (numLote === "08" && grupoActivo === "5C") {
+        avisoSinLista.style.display = "none";
+        contenedorTablaGrupo.style.display = "block";
+        document.getElementById("buscarAlumno5C").style.display = "inline-block";
+        document.getElementById("resumen5C").style.display = "block";
+        renderLista5C(filtro);
+    } else {
+        avisoSinLista.style.display = "block";
+        avisoSinLista.textContent = `No hay lista cargada para el grupo ${grupoActivo} en este momento.`;
+        contenedorTablaGrupo.style.display = "none";
+        document.getElementById("buscarAlumno5C").style.display = "none";
+        document.getElementById("resumen5C").style.display = "none";
+    }
 }
 
 function actualizarSelectorGrupoLote() {
+    infoLotes = obtenerCatalogoLotes();
     const grupos = infoLotes[selectLote.value]?.grupos || [];
     const tieneVariosGrupos = grupos.length >= 2 && !grupos.includes("TODOS");
 
@@ -719,7 +801,7 @@ function renderLista5C(filtro = "") {
 async function cargarAlumnosDeBD() {
     alumnosCache = JSON.parse(localStorage.getItem(ALUMNOS_ALU_KEY) || "[]");
     actualizarInfoCandidatos();
-    renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
+    actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     try {
         const res = await fetch("/api/alu");
         if (!res.ok) return;
@@ -728,7 +810,7 @@ async function cargarAlumnosDeBD() {
             alumnosCache = remotas;
             localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(remotas));
             actualizarInfoCandidatos();
-            renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
+            actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
         }
     } catch {
     }
@@ -739,6 +821,7 @@ document.getElementById("buscarAlumno5C").addEventListener("input", (e) => {
 });
 
 function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "") {
+    infoLotes = obtenerCatalogoLotes();
     const gruposLote = (infoLotes[numLote]?.grupos || []).map(g => g.toUpperCase().replace(/\s+/g, ""));
     if (gruposLote.length === 0) return [];
 
@@ -768,6 +851,7 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
 }
 
 function actualizarInfoCandidatos() {
+    infoLotes = obtenerCatalogoLotes();
     const num = selectLote.value;
     const grupos = infoLotes[num]?.grupos || [];
     const candidatos = obtenerCandidatosLote(num);
@@ -777,6 +861,7 @@ function actualizarInfoCandidatos() {
 
 selectGrupo.addEventListener("change", () => {
     candidatoSeleccionado = null;
+    actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     actualizarInfoCandidatos();
 });
 
@@ -795,7 +880,7 @@ document.getElementById("btnAzar").addEventListener("click", () => {
 selectLote.addEventListener("change", () => {
     candidatoSeleccionado = null;
     actualizarSelectorGrupoLote();
-    actualizarVisibilidadLista5C();
+    actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     actualizarInfoCandidatos();
 });
 
@@ -1190,13 +1275,13 @@ document.getElementById("formTarea").addEventListener("submit", (e) => {
     candidatoSeleccionado = null;
     e.target.reset();
     actualizarSelectorGrupoLote();
-    actualizarVisibilidadLista5C();
+    actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     actualizarInfoCandidatos();
     renderDocente();
 });
 
 actualizarSelectorGrupoLote();
-actualizarVisibilidadLista5C();
+actualizarVisibilidadListaGrupo();
 cargarAlumnosDeBD();
 refrescarEstadoHorario();
 renderDocente();

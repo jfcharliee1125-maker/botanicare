@@ -117,14 +117,35 @@ body {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     margin-bottom: 16px;
+}
+
+.alu-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.grupo-select {
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 2px solid var(--verde-esmeralda);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--verde-profundo);
+    background: #f4fbf2;
+    min-width: 240px;
+    cursor: pointer;
+    outline: none;
 }
 
 .search-input {
     flex: 1;
-    min-width: 240px;
-    max-width: 420px;
+    min-width: 220px;
+    max-width: 380px;
     padding: 10px 16px;
     border-radius: 999px;
     border: 2px solid #c6dfc2;
@@ -135,6 +156,17 @@ body {
 
 .search-input:focus {
     border-color: var(--verde-esmeralda);
+}
+
+.aviso-grupo {
+    background: #f4fbf2;
+    border: 1.5px dashed #7bc478;
+    color: #2b542e;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
 }
 
 .status-msg {
@@ -323,12 +355,20 @@ th {
     </header>
 
     <section class="section-card">
-        <h2 class="section-title">Alumnos registrados en base de datos (Solo Dirección puede borrar)</h2>
+        <h2 class="section-title">Eliminar alumnos registrados por grupo</h2>
         <div class="toolbar">
-            <input id="buscadorAlumnos" class="search-input" type="text" placeholder="Buscar alumno por nombre, control, grupo o especialidad...">
+            <div class="alu-controls">
+                <select id="selectGrupoAlu" class="grupo-select">
+                    <option value="">Selecciona un grupo...</option>
+                </select>
+                <input id="buscadorAlumnos" class="search-input" type="text" placeholder="Buscar por nombre, control o especialidad..." disabled>
+            </div>
             <div id="aluStatusMsg" class="status-msg"></div>
         </div>
-        <div class="table-wrap">
+        <div id="avisoSeleccionGrupo" class="aviso-grupo">
+            Selecciona primero un grupo para ver los alumnos y habilitar la opción de eliminar.
+        </div>
+        <div id="contenedorTablaAlu" class="table-wrap" style="display: none;">
             <table>
                 <thead>
                     <tr>
@@ -469,8 +509,38 @@ function obtenerAlumnosLocales() {
     }
 }
 
+function etiquetaGrupoAlumno(a) {
+    const g = String(a?.grupo || "").trim().toUpperCase();
+    const s = String(a?.semestre || "").trim().replace(/\D/g, "");
+    if (s && g && !g.startsWith(s)) return `${s}${g}`;
+    return g || "Sin grupo";
+}
+
+function actualizarSelectorGruposAlumnos() {
+    const select = document.getElementById("selectGrupoAlu");
+    const valorActual = select.value;
+    const gruposUnicos = Array.from(
+        new Set(alumnosCache.map(a => etiquetaGrupoAlumno(a)).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b, "es"));
+
+    select.innerHTML = `<option value="">Selecciona un grupo...</option>`;
+    gruposUnicos.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = `Grupo ${g}`;
+        select.appendChild(opt);
+    });
+
+    if (valorActual && gruposUnicos.includes(valorActual)) {
+        select.value = valorActual;
+    } else {
+        select.value = "";
+    }
+}
+
 async function cargarAlumnosDireccion() {
     alumnosCache = obtenerAlumnosLocales();
+    actualizarSelectorGruposAlumnos();
     renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
     try {
         const res = await fetch("/api/alu");
@@ -479,6 +549,7 @@ async function cargarAlumnosDireccion() {
         if (Array.isArray(data)) {
             alumnosCache = data;
             localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(data));
+            actualizarSelectorGruposAlumnos();
             renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
         }
     } catch {}
@@ -528,6 +599,7 @@ async function borrarAlumnoDireccion(numeroControl, nombreAlumno) {
 
         alumnosCache = alumnosCache.filter(a => String(a.numero_control) !== String(numeroControl));
         localStorage.setItem(ALUMNOS_ALU_KEY, JSON.stringify(alumnosCache));
+        actualizarSelectorGruposAlumnos();
         renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
         mostrarAviso(`Alumno ${nombreAlumno} eliminado correctamente.`, "aluStatusMsg");
     } catch {
@@ -536,19 +608,43 @@ async function borrarAlumnoDireccion(numeroControl, nombreAlumno) {
 }
 
 function renderTablaAlumnos(filtro = "") {
+    const grupoSeleccionado = document.getElementById("selectGrupoAlu").value;
+    const aviso = document.getElementById("avisoSeleccionGrupo");
+    const contenedor = document.getElementById("contenedorTablaAlu");
+    const buscador = document.getElementById("buscadorAlumnos");
     const tbody = document.getElementById("tablaAlumnosDir");
-    const texto = filtro.trim().toLowerCase();
 
-    const filtrados = alumnosCache.filter(a =>
-        String(a.nombre || "").toLowerCase().includes(texto) ||
-        String(a.numero_control || "").toLowerCase().includes(texto) ||
-        String(a.grupo || "").toLowerCase().includes(texto) ||
-        String(a.especialidad || "").toLowerCase().includes(texto)
-    );
+    if (!grupoSeleccionado) {
+        buscador.disabled = true;
+        buscador.value = "";
+        aviso.style.display = "block";
+        aviso.textContent = alumnosCache.length === 0
+            ? "Aún no hay alumnos registrados en la base de datos."
+            : "Selecciona primero un grupo para ver los alumnos y habilitar la opción de eliminar.";
+        contenedor.style.display = "none";
+        tbody.innerHTML = "";
+        return;
+    }
+
+    buscador.disabled = false;
+    aviso.style.display = "none";
+    contenedor.style.display = "block";
+
+    const texto = filtro.trim().toLowerCase();
+    const filtrados = alumnosCache.filter(a => {
+        const coincideGrupo = etiquetaGrupoAlumno(a) === grupoSeleccionado;
+        if (!coincideGrupo) return false;
+        if (!texto) return true;
+        return (
+            String(a.nombre || "").toLowerCase().includes(texto) ||
+            String(a.numero_control || "").toLowerCase().includes(texto) ||
+            String(a.especialidad || "").toLowerCase().includes(texto)
+        );
+    });
 
     tbody.innerHTML = "";
     if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; font-weight:700;">No hay alumnos registrados que coincidan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; font-weight:700;">No hay alumnos en el grupo ${escaparAttr(grupoSeleccionado)} que coincidan.</td></tr>`;
         return;
     }
 
@@ -569,6 +665,10 @@ function renderTablaAlumnos(filtro = "") {
         tbody.appendChild(tr);
     });
 }
+
+document.getElementById("selectGrupoAlu").addEventListener("change", () => {
+    renderTablaAlumnos(document.getElementById("buscadorAlumnos").value);
+});
 
 document.getElementById("btnLogout").addEventListener("click", () => {
     localStorage.removeItem(SESION_KEY);
