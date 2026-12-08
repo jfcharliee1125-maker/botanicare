@@ -603,6 +603,8 @@ const infoLotes = {
 const selectLote = document.getElementById("selectLote");
 const inputAlumno = document.getElementById("inputAlumno");
 const infoCandidatos = document.getElementById("infoCandidatos");
+const selectSemestre = document.getElementById("selectSemestre");
+const selectGrupo = document.getElementById("selectGrupo"); 
 
 Object.keys(infoLotes)
     .sort((a, b) => Number(a) - Number(b))
@@ -697,7 +699,10 @@ document.getElementById("buscarAlumno5C").addEventListener("input", (e) => {
 });
 
 function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "") {
-    const gruposLote = (infoLotes[numLote]?.grupos || []).map(g => g.toUpperCase().replace(/\s+/g, ""));
+
+    const gruposLote = (infoLotes[numLote]?.grupos || [])
+        .map(g => g.toUpperCase().replace(/\s+/g, ""));
+
     let pool = gruposLote.includes("TODOS")
         ? alumnosCache
         : alumnosCache.filter(a => {
@@ -705,24 +710,56 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
             return gruposLote.includes(combinado) || gruposLote.includes(simple);
         });
 
+    const semestreSeleccionado = selectSemestre.value;
+    const grupoSeleccionado = selectGrupo.value.toUpperCase();
+
+    if (semestreSeleccionado) {
+        pool = pool.filter(
+            a => String(a.semestre).trim() === semestreSeleccionado
+        );
+    }
+
+    if (grupoSeleccionado) {
+        pool = pool.filter(a => {
+            const grupoAlumno = String(a.grupo || "")
+                .toUpperCase()
+                .replace(/\s+/g, "");
+
+            return grupoAlumno.endsWith(grupoSeleccionado);
+        });
+    }
+
     if (excluirControl || excluirNombre) {
         const sinRepetir = pool.filter(a =>
             (excluirControl ? String(a.numero_control) !== String(excluirControl) : true) &&
             (excluirNombre ? claveNombre(a.nombre) !== claveNombre(excluirNombre) : true)
         );
-        if (sinRepetir.length > 0) return sinRepetir;
+
+        if (sinRepetir.length > 0) {
+            return sinRepetir;
+        }
     }
+
     return pool;
 }
 
+selectSemestre.addEventListener("change", actualizarInfoCandidatos);
+selectGrupo.addEventListener("change", actualizarInfoCandidatos);
+
+
 function actualizarInfoCandidatos() {
+
     const num = selectLote.value;
     const grupos = infoLotes[num]?.grupos || [];
-    const candidatos = obtenerCandidatosLote(num);
-    const textoGrupos = grupos.length ? grupos.join(", ") : "Sin grupo asignado";
-    infoCandidatos.textContent = `Grupos del lote: ${textoGrupos} · Alumnos registrados en "alu": ${candidatos.length}`;
-}
 
+    const candidatos = obtenerCandidatosLote(num);
+
+    const semestre = selectSemestre.value || "Todos";
+    const grupo = selectGrupo.value || "Todos";
+
+    infoCandidatos.textContent =
+        `Semestre: ${semestre} | Grupo: ${grupo} | Alumnos disponibles: ${candidatos.length}`;
+}
 document.getElementById("btnAzar").addEventListener("click", () => {
     const candidatos = obtenerCandidatosLote(selectLote.value);
     if (candidatos.length === 0) {
@@ -820,9 +857,9 @@ function obtenerDatosAlumnoCompletos(tarea) {
     const grupo = tarea.grupo || encontrado.grupo || "—";
     let semestre = tarea.semestre || encontrado.semestre || "";
     if (!semestre && grupo !== "—") {
-        const primerChar = grupo.trim().charAt(0);
-        if (["1", "3", "5"].includes(primerChar)) {
-            semestre = `${primerChar}°`;
+     const primerChar = grupo.trim().charAt(0);
+      if (["1", "2", "3", "4", "5", "6"].includes(primerChar)) {
+           semestre = `${primerChar}°`;
         }
     }
 
