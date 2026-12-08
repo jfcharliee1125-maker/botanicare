@@ -315,6 +315,66 @@ body {
     background: #f7fcf5;
 }
 
+.nombre-celda {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-lapiz {
+    border: 1.5px solid #b8deb2;
+    background: #f2fbf0;
+    color: var(--verde-profundo);
+    border-radius: 8px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.btn-lapiz:hover {
+    background: #dff3da;
+    border-color: var(--verde-esmeralda);
+}
+
+.edit-inline-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.edit-inline-input {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--verde-esmeralda);
+    font-size: 0.9rem;
+    color: var(--verde-profundo);
+    min-width: 220px;
+}
+
+.btn-guardar-inline {
+    padding: 6px 11px;
+    border: none;
+    border-radius: 10px;
+    background: #2e7d32;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.82rem;
+}
+
+.btn-cancelar-inline {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background: #f5f5f5;
+    color: #333;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.82rem;
+}
+
 .lista-header-bar {
     display: flex;
     flex-wrap: wrap;
@@ -499,10 +559,11 @@ const STORAGE_KEY = "botanicare_tareas_v1";
 const ALUMNOS_ALU_KEY = "botanicare_bd_alu_v1";
 const INCIDENCIAS_KEY = "botanicare_incidencias_v1";
 const LOTES_STORAGE_KEY = "botanicare_lotes_v1";
+const LISTA_5C_EDITADA_KEY = "botanicare_lista_5c_v1";
 const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
 const RUTA_INICIO = "./index.html";
 
-const LISTA_5C = [
+const LISTA_5C_BASE = [
     { no: 1, nombre: "Alfaro Cruz Dalia Teresa" },
     { no: 2, nombre: "Barrientos Valdivieso Diego" },
     { no: 3, nombre: "Cordova Hernandez Fergie" },
@@ -545,11 +606,36 @@ const LISTA_5C = [
     { no: 40, nombre: "Vasquez Linares Susana" }
 ];
 
+function obtenerLista5C() {
+    try {
+        const guardada = JSON.parse(localStorage.getItem(LISTA_5C_EDITADA_KEY) || "null");
+        if (Array.isArray(guardada) && guardada.length > 0) {
+            return guardada;
+        }
+    } catch {}
+    return JSON.parse(JSON.stringify(LISTA_5C_BASE));
+}
+
+function guardarLista5C(lista) {
+    localStorage.setItem(LISTA_5C_EDITADA_KEY, JSON.stringify(lista));
+}
+
+let lista5CActual = obtenerLista5C();
+let filaEditandoNo = null;
+
 function claveNombre(str) {
     return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .trim()
         .replace(/\s+/g, " ")
         .toLocaleLowerCase("es");
+}
+
+function claveNombreOrdenada(str) {
+    const limpia = claveNombre(str);
+    if (!limpia) return "";
+    return limpia.split(" ").filter(Boolean).sort().join(" ");
 }
 
 function esNombreValido(str) {
@@ -759,33 +845,91 @@ function actualizarSelectorGrupoLote() {
     }
 }
 
+function iniciarEdicion5C(no) {
+    filaEditandoNo = no;
+    renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
+    const input = document.getElementById(`edit5C_${no}`);
+    if (input) {
+        input.focus();
+        input.select();
+    }
+}
+
+function cancelarEdicion5C() {
+    filaEditandoNo = null;
+    renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
+}
+
+function guardarEdicion5C(no) {
+    const input = document.getElementById(`edit5C_${no}`);
+    const nuevoNombre = String(input?.value || "").trim().replace(/\s+/g, " ");
+    if (!nuevoNombre) {
+        alert("El nombre no puede quedar vacío.");
+        return;
+    }
+
+    lista5CActual = lista5CActual.map(al =>
+        al.no === no ? { ...al, nombre: nuevoNombre } : al
+    );
+    guardarLista5C(lista5CActual);
+    filaEditandoNo = null;
+    renderLista5C(document.getElementById("buscarAlumno5C")?.value || "");
+}
+
 function renderLista5C(filtro = "") {
     const tbody = document.getElementById("lista5CBody");
     if (!tbody) return;
 
     const q = claveNombre(filtro);
     const mapaRegistrados = new Map();
+
     alumnosCache.forEach(item => {
         if (esNombreValido(item?.nombre)) {
-            mapaRegistrados.set(claveNombre(item.nombre), item);
+            const claveOrd = claveNombreOrdenada(item.nombre);
+            if (claveOrd && !mapaRegistrados.has(claveOrd)) {
+                mapaRegistrados.set(claveOrd, item);
+            }
         }
     });
 
-    const registrados5C = LISTA_5C.filter(al => mapaRegistrados.has(claveNombre(al.nombre))).length;
-    document.getElementById("resumen5C").textContent = `Registrados: ${registrados5C} / ${LISTA_5C.length}`;
+    const registrados5C = lista5CActual.filter(al => {
+        if (!esNombreValido(al?.nombre)) return false;
+        return mapaRegistrados.has(claveNombreOrdenada(al.nombre));
+    }).length;
 
-    const filtrados = LISTA_5C.filter(al =>
+    document.getElementById("resumen5C").textContent = `Registrados: ${registrados5C} / ${lista5CActual.length}`;
+
+    const filtrados = lista5CActual.filter(al =>
         String(al.no).includes(q) || claveNombre(al.nombre).includes(q)
     );
 
     tbody.innerHTML = "";
     filtrados.forEach(al => {
-        const match = mapaRegistrados.get(claveNombre(al.nombre));
+        const match = esNombreValido(al?.nombre)
+            ? mapaRegistrados.get(claveNombreOrdenada(al.nombre))
+            : null;
         const estaRegistrado = Boolean(match);
+        const enEdicion = filaEditandoNo === al.no;
+
+        const nombreHtml = enEdicion
+            ? `
+                <div class="edit-inline-row">
+                    <input id="edit5C_${al.no}" class="edit-inline-input" type="text" value="${escaparHtml(al.nombre)}" onkeydown="if(event.key==='Enter'){guardarEdicion5C(${al.no});}else if(event.key==='Escape'){cancelarEdicion5C();}">
+                    <button type="button" class="btn-guardar-inline" onclick="guardarEdicion5C(${al.no})">Guardar</button>
+                    <button type="button" class="btn-cancelar-inline" onclick="cancelarEdicion5C()">Cancelar</button>
+                </div>
+            `
+            : `
+                <div class="nombre-celda">
+                    <strong>${escaparHtml(al.nombre)}</strong>
+                    <button type="button" class="btn-lapiz" title="Editar nombre o anexar apellido" onclick="iniciarEdicion5C(${al.no})">✏️</button>
+                </div>
+            `;
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
             <td>${al.no}</td>
-            <td><strong>${escaparHtml(al.nombre)}</strong></td>
+            <td>${nombreHtml}</td>
             <td>
                 <span class="${estaRegistrado ? "estado-registrado" : "estado-no-registrado"}">
                     ${estaRegistrado ? "Registrado" : "No registrado"}
@@ -843,7 +987,7 @@ function obtenerCandidatosLote(numLote, excluirControl = "", excluirNombre = "")
     if (excluirControl || excluirNombre) {
         const sinRepetir = pool.filter(a =>
             (excluirControl ? String(a.numero_control) !== String(excluirControl) : true) &&
-            (excluirNombre ? claveNombre(a.nombre) !== claveNombre(excluirNombre) : true)
+            (excluirNombre ? claveNombreOrdenada(a.nombre) !== claveNombreOrdenada(excluirNombre) : true)
         );
         if (sinRepetir.length > 0) return sinRepetir;
     }
@@ -861,6 +1005,7 @@ function actualizarInfoCandidatos() {
 
 selectGrupo.addEventListener("change", () => {
     candidatoSeleccionado = null;
+    filaEditandoNo = null;
     actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     actualizarInfoCandidatos();
 });
@@ -879,6 +1024,7 @@ document.getElementById("btnAzar").addEventListener("click", () => {
 
 selectLote.addEventListener("change", () => {
     candidatoSeleccionado = null;
+    filaEditandoNo = null;
     actualizarSelectorGrupoLote();
     actualizarVisibilidadListaGrupo(document.getElementById("buscarAlumno5C")?.value || "");
     actualizarInfoCandidatos();
@@ -958,7 +1104,7 @@ function obtenerDatosAlumnoCompletos(tarea) {
 
     const encontrado = bd.find(a =>
         (tarea.numero_control && String(a.numero_control) === String(tarea.numero_control)) ||
-        (nombrePlano && claveNombre(a.nombre) === claveNombre(nombrePlano))
+        (nombrePlano && claveNombreOrdenada(a.nombre) === claveNombreOrdenada(nombrePlano))
     ) || {};
 
     const grupo = tarea.grupo || encontrado.grupo || "—";
